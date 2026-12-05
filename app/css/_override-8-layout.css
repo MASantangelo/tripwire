@@ -38,6 +38,12 @@
 	#topbar { flex: 0 0 auto; position: static; }
 
 	.gridster {
+		/* gridster.css centres it with margin: 0 auto. In a column flexbox an
+		   auto margin on the cross axis stops the item stretching: it is sized
+		   to fit its content instead. Chrome takes that as the full width;
+		   Firefox takes the grid's track minimums, and the panels sat in a
+		   sliver in the middle of the window. (Found by Talon, WINGSPAN.) */
+		margin: 0;
 		flex: 1 1 auto;
 		min-height: 0;
 		visibility: visible !important;
