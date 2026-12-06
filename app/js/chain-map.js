@@ -1,6 +1,10 @@
 var chain = new function() {
 	var chain = this;
 	this.map, this.view, this.drawing, this.data = {};
+
+	// The most jumps a card draws as squares: six fit inside the narrowest
+	// card at its text size, with the bar after the fifth (measured 2026-12-05).
+	var CARD_JUMPS = 6;
 	
 	// Third party suppliers should have:
 	//  findLinks(systemId, ids) - Find links from the given system coming from the third party. ids contain a parent and a child ID; the child ID should be incremented for every new connection
@@ -449,8 +453,11 @@ var chain = new function() {
 			
 			const sigText = options.chain["node-reference"] == "id" ? (node.child.signatureID ? node.child.signatureID.substring(0, 3) : "???") :
 					(node.child.type || "(?)");
-			const nodeTypeMarkup = node.child.path ? 
-				systemRendering.renderPath(node.child.path) :
+			// A card is one size, whatever its route: past CARD_JUMPS the squares
+			// would not fit, and the card shows the jump count instead, as it
+			// does for any route past the routing limit.
+			const nodeTypeMarkup = node.child.path ?
+				(node.child.path.length - 1 > CARD_JUMPS ? '' + (node.child.path.length - 1) : systemRendering.renderPath(node.child.path)) :
 				(node.child.sigIndex ? "<a href='#' onclick='sigDialog.openSignatureDialog({data: { signature: " + node.child.sigIndex + ", mode: \"update\" }}); return false;'>" : '') + _.escape(
 					node.child.name && options.chain.sigNameLocation == 'ref' ? node.child.name :
 					node.child.name && options.chain.sigNameLocation == 'ref_prefix' ? node.child.name + ' - ' + sigText :

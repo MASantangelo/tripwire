@@ -3,31 +3,48 @@
 const { test } = require("@playwright/test");
 const { login, expect } = require("./helpers");
 
-test("a favourite's route wraps inside its card, a group of five at a time", async ({ page }) => {
+// The eye's cards: the system being viewed, from each exit within the
+// routing limit, its route to the exit as squares or a jump count.
+test("a route on a card is a few small squares or a jump count, and every card is one size", async ({ page }) => {
 	await login(page, "Perimeter");
 	await page.waitForFunction(() => chain.data.rawMap, null, { timeout: 15000 });
-	const cards = await page.evaluate(() => {
-		const idOf = n => Number(Object.keys(appData.systems).find(k => appData.systems[k].name === n));
-		options.favorites = [idOf("Jita"), idOf("Amarr"), idOf("Dodixie")];
+	const seen = await page.evaluate(() => {
+		document.getElementById("show-viewing").classList.add("active");
+		options.buttons.chainWidget.viewing = true;
 		options.chain.routingLimit = 15;
-		document.getElementById("show-favorite").classList.add("active");
-		options.buttons.chainWidget.favorites = true;
-		chain.redraw();
-		return [...document.querySelectorAll("#chainMap div.node")].filter(n => n.querySelector(".path")).map(n => {
-			const card = n.getBoundingClientRect();
-			const squares = [...n.querySelectorAll(".path [data-tooltip]")].map(s => s.getBoundingClientRect());
-			const rows = new Set(squares.map(s => Math.round(s.top))).size;
-			return {
-				inside: squares.every(s => s.left >= card.left - 0.5 && s.right <= card.right + 0.5 && s.bottom <= card.bottom + 0.5),
-				// A row holds whole groups: never more rows than groups, never a group split.
-				rowsAtMostGroups: rows <= Math.ceil(squares.length / 5),
-				squares: squares.length
-			};
-		});
+		const was = viewingSystemID, cards = [];
+		// Systems a gate or two from the k-space systems on the chain drawn now:
+		// short routes, and longer ones to the other exits.
+		const gates = id => guidance.connections((tripwire.map || appData.map).shortest, id).map(c => Number(c.systemID));
+		const exits = [...new Set([...document.querySelectorAll("#chainMap [data-nodeid]")].map(n => Number(n.getAttribute("data-nodeid"))).filter(id => tripwire.systems[id] && !tripwire.systems[id].class))];
+		const one = [...new Set(exits.flatMap(gates))], two = [...new Set(one.flatMap(gates))];
+		const near = [...new Set(one.concat(two))].filter(id => exits.indexOf(id) < 0).slice(0, 40);
+		for (const id of near) {
+			viewingSystemID = id; chain.redraw();
+			document.querySelectorAll("#chainMap div.node.calc").forEach(n => {
+				const card = n.getBoundingClientRect(), squares = [...n.querySelectorAll(".path [data-tooltip]")].map(s => s.getBoundingClientRect());
+				cards.push({
+					squares: squares.length, count: squares.length ? null : parseInt(n.querySelector(".nodeType").textContent, 10),
+					inside: squares.every(s => s.left >= card.left - 0.5 && s.right <= card.right + 0.5),
+					oneLine: new Set(squares.map(s => Math.round(s.top))).size <= 1,
+					height: Math.round(card.height)
+				});
+			});
+		}
+		viewingSystemID = was; chain.redraw();
+		const plain = [...document.querySelectorAll("#chainMap div.node:not(.calc)")].map(n => Math.round(n.getBoundingClientRect().height)).filter(Boolean);
+		return { cards, plainHeight: plain.length ? Math.max(...plain) : null };
 	});
-	test.skip(!cards.length, "no favourite is a short route from this chain");
-	expect(cards.filter(c => c.squares > 5).length, "a route long enough to wrap").toBeGreaterThan(0);
-	for (const c of cards) { expect(c).toEqual({ inside: true, rowsAtMostGroups: true, squares: c.squares }); }
+	test.skip(!seen.cards.length, "no exit on this map leads anywhere by gates");
+	expect(seen.cards.some(c => c.squares > 0), "some route drawn as squares").toBe(true);
+	expect(seen.cards.some(c => c.count > 6), "some route shown as its count").toBe(true);
+	for (const c of seen.cards) {
+		expect(c.squares, "at most six squares").toBeLessThanOrEqual(6);
+		expect(c.inside && c.oneLine, "squares inside the card, on one line").toBe(true);
+		if (c.squares === 0) { expect(c.count, "a long route is its jump count").toBeGreaterThan(6); }
+	}
+	// One size: no route card is taller than a card with a signature on it.
+	expect(Math.max(...seen.cards.map(c => c.height))).toBeLessThanOrEqual(seen.plainHeight);
 });
 
 test("a chain tab's controls are edit, then delete", async ({ page }) => {
