@@ -158,7 +158,7 @@ $(".options").click(function(e) {
 				$("label[for='" + id + "']").text($("#" + id).slider("value"));
 			}
 			setUpSlider('uiscale-slider', options.uiscale, function(e, ui) {
-						$("body").css("zoom", ui.value);
+						applyUiScale(ui.value);
 					});
 			setUpSlider('node-spacing-x-slider', options.chain.nodeSpacing.x);
 			setUpSlider('node-spacing-y-slider', options.chain.nodeSpacing.y);

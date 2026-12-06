@@ -67,7 +67,7 @@
 @media (min-width: 960px) {
 	.gridster > ul {
 		grid-template-columns: minmax(230px, 1fr) minmax(320px, 1.5fr) minmax(190px, 0.78fr);
-		grid-template-rows: minmax(240px, 46vh) 1fr;
+		grid-template-rows: minmax(240px, calc(46 * var(--vh))) 1fr;
 	}
 }
 

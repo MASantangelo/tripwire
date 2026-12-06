@@ -391,7 +391,7 @@ button[disabled], .disabled { opacity: .4; cursor: default; }
 
 .settings-sections > div { padding: 0 0 var(--space-3); }
 
-#dialog-options { max-height: 62vh; overflow-y: auto; }
+#dialog-options { max-height: calc(62 * var(--vh)); overflow-y: auto; }
 
 .optionsTable tr { height: auto; }
 .optionsTable th, .optionsTable td { padding: var(--space-2); font-size: var(--fs-base); }
@@ -411,7 +411,7 @@ tr.line td, tr.line th { border-bottom: 1px solid var(--border); }
    dialog width, which is why its labels wrapped and its controls crowded.
    ========================================================================= */
 
-.ui-dialog:has(#dialog-options) { width: min(46rem, calc(100vw - 2rem)) !important; }
+.ui-dialog:has(#dialog-options) { width: min(46rem, calc(100 * var(--vw) - 2rem)) !important; }
 #dialog-options { width: auto !important; }
 
 /* Option rows: label left, control right, on one rhythm. */
@@ -590,8 +590,8 @@ a.ui-button:hover, a.ui-button:active {
 .ui-dialog {
 	display: flex;
 	flex-direction: column;
-	max-height: calc(100vh - 2rem);
-	max-width: calc(100vw - 2rem);
+	max-height: calc(100 * var(--vh) - 2rem);
+	max-width: calc(100 * var(--vw) - 2rem);
 	box-sizing: border-box;
 }
 

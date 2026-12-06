@@ -461,7 +461,7 @@ kbd { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
    system-fit.js sets --top-row when the panel cannot hold the graph at its
    floor; otherwise the row is the 46vh the layout chose. */
 @media (min-width: 960px) {
-	.gridster > ul { grid-template-rows: minmax(240px, var(--top-row, 46vh)) 1fr; }
+	.gridster > ul { grid-template-rows: minmax(240px, var(--top-row, calc(46 * var(--vh)))) 1fr; }
 }
 
 /* ── The room lights: sun and moon on the letterhead ─────────────────── */
@@ -625,7 +625,7 @@ kbd { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
    40vh unless a visited system needed more (system-fit.js remembers the
    largest, per window height). The chain gets the rest. */
 @media (min-width: 960px) {
-	.gridster > ul { grid-template-rows: minmax(240px, var(--top-row, 40vh)) 1fr; }
+	.gridster > ul { grid-template-rows: minmax(240px, var(--top-row, calc(40 * var(--vh)))) 1fr; }
 }
 
 /* ── Range in the header, links beside the legend ─────────────────────── */
@@ -722,7 +722,7 @@ kbd { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
    and Mass are connected segmented controls, the class chips two even
    groups, type and leads each one control with its menu button attached.
    ─────────────────────────────────────────────────────────────────────── */
-.ui-dialog:has(#dialog-signature) { width: min(392px, calc(100vw - 2rem)) !important; }
+.ui-dialog:has(#dialog-signature) { width: min(392px, calc(100 * var(--vw) - 2rem)) !important; }
 #dialog-signature #form-signature > .row,
 #dialog-signature #site > .row { padding-left: 20px; }
 
@@ -1303,7 +1303,7 @@ kbd { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
    the chain leading (Settings > Display), the roles swap so the chain still
    gets the room and the three panels keep their fitted height. */
 @media (min-width: 960px) {
-	.gridster > ul.chain-first { grid-template-rows: 1fr minmax(240px, var(--top-row, 40vh)); }
+	.gridster > ul.chain-first { grid-template-rows: 1fr minmax(240px, var(--top-row, calc(40 * var(--vh)))); }
 }
 
 /* ── The tutorial (Intro.js) on the theme ────────────────────────────────
@@ -1472,7 +1472,7 @@ body.panel-resizing-row,    body.panel-resizing-row *    { cursor: row-resize !i
 /* Settings is one height on every tab, fitted to the window; the tab's
    content scrolls between a pinned tab strip and the buttons. It used to
    take the first tab's height and grow off the bottom on taller tabs. */
-.ui-dialog.settings-dialog { display: flex; flex-direction: column; height: min(760px, calc(100vh - 32px)) !important; height: min(760px, calc(100dvh - 32px)) !important; }
+.ui-dialog.settings-dialog { display: flex; flex-direction: column; height: min(760px, calc(100 * var(--vh) - 32px)) !important; height: min(760px, calc(100 * 1dvh / var(--ui-scale) - 32px)) !important; }
 .ui-dialog.settings-dialog > .ui-dialog-titlebar, .ui-dialog.settings-dialog > .ui-dialog-buttonpane { flex: 0 0 auto; }
 .ui-dialog.settings-dialog > #dialog-options { flex: 1 1 auto; height: auto !important; min-height: 0 !important; max-height: none !important; overflow-y: auto; }
 /* Pinned over the dialog's 12px top padding too, so nothing scrolls into view above it. */

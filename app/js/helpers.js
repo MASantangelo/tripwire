@@ -171,3 +171,25 @@ function lookupMultiple(map, propertyName, lookupString, suppress) {
     }
 })(jQuery);
 
+
+
+// The UI scale (Settings > UI scale) is a CSS zoom on the body, and a zoom
+// scales viewport units too: a body 100vh tall, zoomed 1.15, is 15% taller
+// than the window, and the desktop layout, which does not scroll, lost its
+// bottom. --ui-scale lets the stylesheet divide it back out (--vh, --vw).
+// Sizes read from the page (getBoundingClientRect, innerHeight) are in
+// screen pixels; a size written back into the page is multiplied by the
+// zoom, so divide by uiScale() first.
+function applyUiScale(scale) {
+	scale = Number(scale) || 1;
+	var changed = scale !== uiScale();
+	$("body").css("zoom", scale);
+	document.documentElement.style.setProperty("--ui-scale", String(scale));
+	// The page is now a different size in its own pixels, as if the window
+	// had been resized: what lays itself out on a resize (the panel columns'
+	// minimums, the System panel's row, the chain map) does so again.
+	if (changed) { window.dispatchEvent(new Event("resize")); }
+}
+function uiScale() {
+	return Number(getComputedStyle(document.documentElement).getPropertyValue("--ui-scale")) || 1;
+}

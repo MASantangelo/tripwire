@@ -23,6 +23,12 @@
    ========================================================================= */
 
 :root {
+	/* The window's height and width in the body's own pixels: the UI scale
+	   zooms the body, viewport units with it (see applyUiScale). */
+	--ui-scale: 1;
+	--vh: calc(1vh / var(--ui-scale));
+	--vw: calc(1vw / var(--ui-scale));
+
   /* neutral ramp -- n-000 darkest .. n-999 lightest */
   --glow-60:      rgba(255, 255, 255, .6);
   --n-000:        #000000;

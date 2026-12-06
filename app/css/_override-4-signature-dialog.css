@@ -163,7 +163,7 @@
    The dialog was sized for the old cramped layout, so the type selector wrapped
    off the ID row and the class chips broke onto a ragged second line. */
 .ui-dialog:has(#dialog-signature) {
-	width: min(30rem, calc(100vw - 2rem)) !important;
+	width: min(30rem, calc(100 * var(--vw) - 2rem)) !important;
 }
 #dialog-signature { width: auto !important; }
 

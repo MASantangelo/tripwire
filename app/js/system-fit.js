@@ -13,7 +13,7 @@
 // layout notes already chose: a map that pans beats a panel you scroll.
 var systemFit = new function() {
 	var MIN = 96, MAX = 170, ROW = 0.40, ROW_CAP = 0.64;
-	var appliedRow = null, self = this;
+	var appliedRow = null, appliedKey = null, self = this;
 
 	// The row only ever grows, and remembers. Switching between a k-space
 	// system (gates, blue loot, legend) and a J-space one (statics, often no
@@ -21,7 +21,12 @@ var systemFit = new function() {
 	// followed it made all four panels jump on every system change. Now the
 	// row is the largest any visited system has needed at this window height,
 	// kept in localStorage, so after the first visit it does not move.
-	function rowKey() { return "tripwire.toprow." + window.innerHeight; }
+	// In the body's own pixels: the UI scale zooms the body, so a size read
+	// from the page (a rect, the window) is divided by it, and --top-row is
+	// written in the same units (see applyUiScale in helpers.js).
+	function rowKey() { return "tripwire.toprow." + window.innerHeight + (uiScale() !== 1 ? "@" + uiScale() : ""); }
+	function height(el) { return el.getBoundingClientRect().height / uiScale(); }
+	function windowHeight() { return window.innerHeight / uiScale(); }
 	function storedRow() { try { return parseFloat(localStorage.getItem(rowKey())) || null; } catch (e) { return null; } }
 	function storeRow(px) { try { localStorage.setItem(rowKey(), String(Math.round(px))); } catch (e) {} }
 
@@ -39,14 +44,14 @@ var systemFit = new function() {
 			if (ks.display === "none") return;
 			visible++;
 			total += px(ks.marginTop) + px(ks.marginBottom);
-			if (k.id !== "activityGraph") total += k.getBoundingClientRect().height;
+			if (k.id !== "activityGraph") total += height(k);
 		});
 		return total + gap * Math.max(0, visible - 1);
 	}
 	// The chart's container is a few px taller than the chart it holds.
 	function overhead() {
 		var g = document.getElementById("activityGraph");
-		var box = g ? g.getBoundingClientRect().height : 0;
+		var box = g ? height(g) : 0;
 		var drawn = activity && activity.options && activity.options.height;
 		return (box > 0 && drawn && box >= drawn) ? box - drawn : 8;
 	}
@@ -58,9 +63,13 @@ var systemFit = new function() {
 		// A row the user set by hand wins until they reset it.
 		if (tripwire.panelLayout && tripwire.panelLayout.hasRowPreference()) return;
 		var widget = document.getElementById("infoWidget");
-		var chrome = widget.getBoundingClientRect().height - p.clientHeight;
+		// A new window height or UI scale is a new row: start from what that size
+		// last needed (storedRow, below), not the row another size needed. Not
+		// "applied" yet: the row on the page is still the old size's.
+		if (appliedKey !== rowKey()) { appliedKey = rowKey(); appliedRow = null; }
+		var chrome = height(widget) - p.clientHeight;
 		var wanted = need + chrome;
-		var row = Math.max(ROW * window.innerHeight, Math.min(wanted, ROW_CAP * window.innerHeight));
+		var row = Math.max(ROW * windowHeight(), Math.min(wanted, ROW_CAP * windowHeight()));
 		row = Math.max(row, appliedRow || 0, storedRow() || 0);
 		if (appliedRow !== null && Math.abs(row - appliedRow) < 1) return;
 		appliedRow = row;
@@ -82,7 +91,7 @@ var systemFit = new function() {
 		var p = panel(), g = document.getElementById("activityGraph");
 		if (!p || !g || !activity || !activity.view || !activity.graph) return;
 		if (g.classList.contains("is-empty") || g.classList.contains("is-sparse")) {
-			fitRow(p, others(p) + g.getBoundingClientRect().height);
+			fitRow(p, others(p) + height(g));
 			return;
 		}
 		var h = self.graphHeight();

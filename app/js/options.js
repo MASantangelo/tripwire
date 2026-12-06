@@ -131,7 +131,7 @@ var options = new function() {
 
 		// UI Scale
 		if (this.uiscale) {
-			$("body").css("zoom", this.uiscale);
+			applyUiScale(this.uiscale);
 		}
 
 		// Chain zoom

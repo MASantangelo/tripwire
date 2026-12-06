@@ -64,7 +64,7 @@
 	}
 
 	/* Chain map wants the most room; signatures next. */
-	#chainWidget .content { min-height: 55vh; }
+	#chainWidget .content { min-height: calc(55 * var(--vh)); }
 	#notesWidget .content { min-height: 14rem; }
 
 	/* Resize handles are meaningless without a grid. */
@@ -127,14 +127,14 @@
 		left: auto !important;
 	}
 
-	#infoWidget       { min-height: 34vh; }
-	#signaturesWidget { min-height: 34vh; }
-	#notesWidget      { min-height: 26vh; }
+	#infoWidget       { min-height: calc(34 * var(--vh)); }
+	#signaturesWidget { min-height: calc(34 * var(--vh)); }
+	#notesWidget      { min-height: calc(26 * var(--vh)); }
 
 	/* The chain is the reason you are here; give it the full width. */
 	#chainWidget {
 		grid-column: 1 / -1;
-		min-height: 46vh;
+		min-height: calc(46 * var(--vh));
 	}
 
 	.grid-resize { display: none !important; }
@@ -181,12 +181,12 @@
 /* Dialogs must not exceed a small viewport. */
 @media (max-width: 767px), (max-height: 599px) {
 	.ui-dialog {
-		max-width: calc(100vw - var(--space-4)) !important;
-		max-height: calc(100vh - var(--space-4)) !important;
+		max-width: calc(100 * var(--vw) - var(--space-4)) !important;
+		max-height: calc(100 * var(--vh) - var(--space-4)) !important;
 		left: var(--space-2) !important;
 		overflow: auto;
 	}
-	.ui-dialog .ui-dialog-content { max-height: 60vh; overflow: auto; }
+	.ui-dialog .ui-dialog-content { max-height: calc(60 * var(--vh)); overflow: auto; }
 }
 
 /* Respect the OS setting; the map already animates a great deal. */

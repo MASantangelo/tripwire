@@ -22,7 +22,7 @@
 	html, body { height: 100%; overflow: hidden; }
 
 	#wrapper {
-		height: 100vh;
+		height: calc(100 * var(--vh));
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;
@@ -64,7 +64,7 @@
 		/* Weighted by how much each panel earns: signatures widest, notes least. */
 		grid-template-columns: minmax(260px, 1fr) minmax(340px, 1.35fr) minmax(220px, 0.85fr);
 		/* The chain is the reason the tool exists, so it takes what is left. */
-		grid-template-rows: minmax(180px, 32vh) 1fr;
+		grid-template-rows: minmax(180px, calc(32 * var(--vh))) 1fr;
 	}
 }
 
@@ -213,7 +213,7 @@
 
 @media (min-width: 960px) {
 	.gridster > ul {
-		grid-template-rows: minmax(240px, 46vh) 1fr;
+		grid-template-rows: minmax(240px, calc(46 * var(--vh))) 1fr;
 	}
 }
 

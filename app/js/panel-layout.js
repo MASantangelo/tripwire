@@ -131,7 +131,7 @@ tripwire.panelLayout = (function() {
 			g.style.gridTemplateColumns = ids.join(",") === STYLESHEET_SET ? "" : designTemplate(ids, g.clientWidth - gap * Math.max(0, ids.length - 1));
 		}
 		if (hasRowPreference()) {
-			var h = g.getBoundingClientRect().height;
+			var h = g.getBoundingClientRect().height / uiScale();
 			if (h) { g.style.setProperty("--top-row", Math.round(h * s.rowRatio) + "px"); }
 		}
 	}
@@ -196,7 +196,7 @@ tripwire.panelLayout = (function() {
 		var s = store(), g = grid();
 		var sized = dragRow(geo.sized, dy, geo.gridHeight, geo.chainFirst, MIN_ROW);
 		s.rowRatio = sized / geo.gridHeight;
-		g.style.setProperty("--top-row", Math.round(sized) + "px");
+		g.style.setProperty("--top-row", Math.round(sized / uiScale()) + "px");     // measured on screen, written in the body's pixels
 	}
 
 	function bindColumn(h, leftPanel, rightPanel) {
@@ -296,24 +296,24 @@ tripwire.panelLayout = (function() {
 	function placeHandles() {
 		var w = wrapper(), g = grid();
 		if (!w || !g) { return; }
-		var wr = w.getBoundingClientRect();
+		var wr = w.getBoundingClientRect(), z = uiScale();      // the handles are placed in the body's pixels
 		var panels = compactPanels();
 		var handles = w.querySelectorAll(".panel-handle-column");
 		for (var i = 0; i < panels.length - 1 && i < handles.length; i++) {
 			var a = panels[i].getBoundingClientRect(), b = panels[i + 1].getBoundingClientRect();
 			var h = handles[i];
-			h.style.left = Math.round(a.right - wr.left) + "px";
-			h.style.width = Math.max(2, Math.round(b.left - a.right)) + "px";
-			h.style.top = Math.round(Math.min(a.top, b.top) - wr.top) + "px";
-			h.style.height = Math.round(Math.max(a.bottom, b.bottom) - Math.min(a.top, b.top)) + "px";
+			h.style.left = Math.round((a.right - wr.left) / z) + "px";
+			h.style.width = Math.max(2, Math.round((b.left - a.right) / z)) + "px";
+			h.style.top = Math.round((Math.min(a.top, b.top) - wr.top) / z) + "px";
+			h.style.height = Math.round((Math.max(a.bottom, b.bottom) - Math.min(a.top, b.top)) / z) + "px";
 		}
 		var rh = w.querySelector(".panel-handle-row"), geo = rowGeometry();
 		if (rh && geo) {
 			var gr = g.getBoundingClientRect();
-			rh.style.left = Math.round(gr.left - wr.left) + "px";
-			rh.style.width = Math.round(gr.width) + "px";
-			rh.style.top = Math.round(geo.firstBottom - wr.top) + "px";
-			rh.style.height = Math.max(2, Math.round(geo.secondTop - geo.firstBottom)) + "px";
+			rh.style.left = Math.round((gr.left - wr.left) / z) + "px";
+			rh.style.width = Math.round(gr.width / z) + "px";
+			rh.style.top = Math.round((geo.firstBottom - wr.top) / z) + "px";
+			rh.style.height = Math.max(2, Math.round((geo.secondTop - geo.firstBottom) / z)) + "px";
 		}
 	}
 
