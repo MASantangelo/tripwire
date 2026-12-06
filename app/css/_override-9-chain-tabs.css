@@ -111,6 +111,10 @@
 	visibility: visible;
 }
 
+/* Edit, then delete at the end, as Tripwire has always shown them: the
+   markup has delete first, and the original's right floats reversed it. */
+#chainTabs .tab .closeTab { order: 1; }
+
 #chainTabs .tab .closeTab:hover { color: var(--destructive); }
 #chainTabs .tab .editTab:hover  { color: var(--primary); }
 

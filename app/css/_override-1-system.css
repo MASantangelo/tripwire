@@ -650,6 +650,9 @@ html, body {
 	cursor: pointer;
 }
 .path span:hover { filter: brightness(1.35); }
+/* A group of five squares (systemRendering.renderPath) is not a square. */
+.path > .path-group, .blue-loot .path > .path-group { font-size: inherit; letter-spacing: inherit; cursor: auto; }
+.path > .path-group:hover, .blue-loot .path > .path-group:hover { filter: none; }
 
 /* ============================================================================
    CHIPS — filled, not outlined
@@ -775,3 +778,10 @@ body .mask .corporate      { color: var(--foreground); }
 	gap: .1em;
 	margin-left: .2em;
 }
+.sys-extra .path > .path-group { display: contents; }
+
+/* A route on a chain map card (a favourite, or the way out to k-space):
+   too long for the card, it wraps a group of five at a time instead of
+   running out of the box. */
+#chainMap div.node > .nodeType:has(> .path) { white-space: normal; overflow: visible; }
+#chainMap div.node > .nodeType > .path > .path-group { display: inline-block; white-space: nowrap; }

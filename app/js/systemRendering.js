@@ -12,13 +12,14 @@ const systemRendering = new function() {
 				const securityClass = system.systemTypeClass;
 				return '<span class="' + securityClass + '" data-tooltip="' + system.name + ' (' + system.security.toFixed(2) + ')" onclick="tripwire.systemChange(' + systemID + ')">' + system.pathSymbol + '</span>';
 			});
-			var r = '<span class="path">';
-			for(var i = 0; i < systemMarkup.length; i++) {
-				if(i > 0 && 0 == i % 5) { r += '|'; }
-				
-				r += systemMarkup[i];				 
+			// In groups of five, so a route too long for a chain map card wraps
+			// between groups and not through one. The bar ends the group
+			// before it, so a wrap never leaves it on a line of its own.
+			var groups = [];
+			for(var i = 0; i < systemMarkup.length; i += 5) {
+				groups.push('<span class="path-group">' + systemMarkup.slice(i, i + 5).join('') + (i + 5 < systemMarkup.length ? '|' : '') + '</span>');
 			}
-			return r + '</span>';
+			return '<span class="path">' + groups.join('') + '</span>';
 		}
 	}
 	
