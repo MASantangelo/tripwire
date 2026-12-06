@@ -31,13 +31,19 @@
 	gap: 2px;
 	overflow-x: auto;
 	overflow-y: hidden;
-	scrollbar-width: thin;
 	scroll-snap-type: x proximity;
 	/* Fade the edges so it is obvious there are more chains off-screen. */
 	mask-image: linear-gradient(to right, transparent 0, #000 12px,
 	                            #000 calc(100% - 12px), transparent 100%);
 }
 
+/* Chrome: a 4px bar in the border colour. Not scrollbar-width, which Chrome
+   now honours by dropping every ::-webkit-scrollbar rule and drawing its own
+   default bar, thick and light, across the tab names (base.css has the same
+   guard). Browsers without the webkit rules get the standard ones. */
+@supports not selector(::-webkit-scrollbar) {
+	#chainTabs { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+}
 #chainTabs::-webkit-scrollbar { height: 4px; }
 #chainTabs::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
 #chainTabs::-webkit-scrollbar-track { background: transparent; }
