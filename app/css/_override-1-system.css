@@ -688,18 +688,6 @@ html, body {
 #sigTable td .destab   { background: var(--data-warn);     border-color: var(--data-warn);   color: #1b1b1b; }
 #sigTable td .critical { background: var(--data-critical); border-color: var(--data-critical); }
 
-/* Selected filter and option chips fill with the accent. */
-.sig-chip.on {
-	background: var(--primary);
-	border-color: var(--primary);
-	color: var(--primary-foreground);
-}
-.sig-chip.sig-scan[data-state="scanned"].on {
-	background: var(--data-good); border-color: var(--data-good); color: #1b1b1b;
-}
-.sig-chip.sig-scan[data-state="unscanned"].on {
-	background: var(--data-info); border-color: var(--data-info); color: #1b1b1b;
-}
 
 #dialog-signature .mini-selector:checked + label,
 #dialog-options input[type="radio"]:checked + label {

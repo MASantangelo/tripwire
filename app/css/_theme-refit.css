@@ -206,7 +206,26 @@ kbd { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 	border: 1px solid var(--border);
 	border-radius: 3px;
 }
-.sig-chip.on { background: var(--muted); border-color: var(--border-strong); color: var(--foreground); }
+/* The signature filter (signature-filter.js). A group chip is on/off for its
+   group: on is a filled chip, off is hollow, faint and struck through, so
+   which groups are hidden can be read at a glance. "Unscanned only" lights in
+   the unscanned colour when it is on. "Show all" is text, there only while
+   something is hidden. (These were three "selected" styles in three sheets,
+   and the one that won was the grey of a hover: a click changed nothing you
+   could see.) */
+#sigFilterBar .sig-chip { background: var(--muted); border-color: var(--border-strong); color: var(--foreground); }
+#sigFilterBar .sig-chip:hover { background: var(--accent-surface); }
+#sigFilterBar .sig-chip.is-off { background: transparent; border-color: var(--border); border-style: dashed; color: var(--muted-foreground); text-decoration: line-through; }
+#sigFilterBar .sig-chip.is-off:hover { color: var(--foreground); }
+#sigFilterBar .sig-unscanned-chip { background: transparent; border-color: var(--border); color: var(--muted-foreground); }
+#sigFilterBar .sig-unscanned-chip.on { background: color-mix(in oklab, var(--data-info) 50%, transparent); border-color: var(--data-info); color: var(--foreground); }
+/* The check's room is kept when it is off, so the chip does not grow under the pointer and wrap away. */
+#sigFilterBar .sig-unscanned-chip::before { content: "\2713\00a0"; color: transparent; }
+#sigFilterBar .sig-unscanned-chip.on::before { color: inherit; }
+#sigFilterBar .sig-chip:focus-visible, #sigFilterBar .sig-reset:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+#sigFilterBar .sig-reset { border: 0; background: none; padding: 0 var(--space-1); color: var(--primary); font: inherit; font-size: var(--fs-xs); cursor: pointer; }
+#sigFilterBar .sig-reset:hover { text-decoration: underline; }
+#sigFilterBar .sig-reset[hidden] { display: none; }
 
 /* Primary action: orange fill, ink text; brighter on approach. */
 .controls .bar-btn.bar-primary:hover,
