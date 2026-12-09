@@ -206,4 +206,36 @@ test.describe("voice announcements", () => {
 		expect(await page.evaluate(() => tripwire.speech.status().studio)).toBe("bad-key");
 		expect(await page.evaluate(() => window.__spoken)).toEqual(["Class 3. 1 2 3."]);
 	});
+
+	// Seen in Firefox with no audio output: the page's audio never starts, and
+	// a clip never ends. Neither may hold the queue.
+	async function elevenAnswers(page) {
+		await page.route(/api\.elevenlabs\.io/, route => route.request().method() === "OPTIONS"
+			? route.fulfill({ status: 204, headers: CORS })
+			: route.fulfill({ headers: CORS, contentType: "audio/mpeg", body: MP3 }));
+		await page.evaluate(() => tripwire.speech.saveStudio({ engine: "elevenlabs", key: "sk_test_e2e_key", voiceId: "JBFqnCBsd6RMkjVDRZzb" }));
+	}
+
+	test("audio that never starts hands the line to the browser voice, and the queue goes on", async ({ page }) => {
+		await elevenAnswers(page);
+		await page.evaluate(() => {
+			Object.defineProperty(AudioContext.prototype, "state", { get() { return "suspended"; }, configurable: true });
+			AudioContext.prototype.resume = () => new Promise(() => {});
+		});
+		const t0 = Date.now();
+		await page.evaluate(() => Promise.all([tripwire.speech.say("Class 2. 0 0 7.", {}), tripwire.speech.say("Static: high-sec.", {})]));
+		expect(Date.now() - t0).toBeLessThan(8000);
+		expect(await page.evaluate(() => window.__spoken)).toEqual(["Class 2. 0 0 7.", "Static: high-sec."]);
+		expect(await page.evaluate(() => tripwire.speech.status().studio)).toBe("no-audio");
+	});
+
+	test("a clip that never ends is cut, and the next line is read", async ({ page }) => {
+		await elevenAnswers(page);
+		await page.evaluate(() => { window.__started = 0; AudioBufferSourceNode.prototype.start = function() { window.__started++; }; });
+		const t0 = Date.now();
+		await page.evaluate(() => Promise.all([tripwire.speech.say("Class 2. 0 0 7.", {}), tripwire.speech.say("Static: high-sec.", {})]));
+		expect(Date.now() - t0).toBeLessThan(10000);
+		expect(await page.evaluate(() => window.__started)).toBe(2);         // both lines went to the studio
+		expect(await page.evaluate(() => window.__spoken)).toEqual([]);      // neither fell back
+	});
 });

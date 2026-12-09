@@ -614,7 +614,9 @@ tripwire.routesPanel = (function() {
 		$w.on("change", "input[name='routes-from']", function() {
 			state().from = this.value === "system" || this.value === "manual" ? this.value : "pilot";
 			save(); refresh(true);
-			if (this.value === "manual") { $("#routes-from-pick").trigger("focus").trigger("select"); }
+			// After the click has finished: Safari leaves focus on the radio the
+			// label belongs to, taking it back from a field focused during the click.
+			if (this.value === "manual") { setTimeout(function() { $("#routes-from-pick").trigger("focus").trigger("select"); }, 0); }
 		});
 		// The start system, typed: pick from the list, or type a name and press Enter.
 		function startFrom(id) { state().fromSystem = id; save(); $("#routes-from-pick").trigger("blur"); refresh(true); }

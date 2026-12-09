@@ -236,26 +236,47 @@ tripwire.speech = (function() {
 		});
 	}
 
+	// The studio's audio has deadlines, as the browser voice's lines do. The
+	// page's audio can fail to start (no output device, or a browser that will
+	// not resume it): resume() then never settles, and the clip never ends.
+	// Without a deadline that one line held the queue, and the voice went
+	// silent until a reload. Now a start that does not come in time hands the
+	// line to the browser voice, and the studio is not tried again for a
+	// minute; a clip that does not end in time is cut, and the queue goes on.
+	var RESUME_WAIT = 3000, NO_AUDIO_REST = 60000, noAudioUntil = 0;
+	function noAudio() { var e = new Error("the page's audio did not start"); e.kind = "no-audio"; return e; }
+	function resumed(ctx) {
+		if (ctx.state !== "suspended") { return Promise.resolve(); }
+		return new Promise(function(resolve, reject) {
+			var t = setTimeout(function() { reject(noAudio()); }, RESUME_WAIT);
+			ctx.resume().then(function() { clearTimeout(t); resolve(); }, function(e) { clearTimeout(t); reject(e); });
+		});
+	}
+
 	// True when the studio read it (or it was cancelled); false to fall back.
 	function speakStudio(text, o, s, gen) {
+		if (Date.now() < noAudioUntil) { return Promise.resolve(false); }
 		return synthesize(text, {key: s.key, voiceId: s.voiceId, model: s.model, speed: speedFor(o.rate)}).then(function(bytes) {
 			if (gen !== generation) { return true; }
 			audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-			return (audioCtx.state === "suspended" ? audioCtx.resume() : Promise.resolve())
+			return resumed(audioCtx)
 				.then(function() { return audioCtx.decodeAudioData(bytes.slice(0)); })
 				.then(function(buf) {
 					setStatus("studio", "ok");
 					return new Promise(function(resolve) {
-						var src = audioCtx.createBufferSource(), gain = audioCtx.createGain();
+						var src = audioCtx.createBufferSource(), gain = audioCtx.createGain(), deadline;
+						function done() { clearTimeout(deadline); if (source === src) { source = null; } resolve(true); }
 						src.buffer = buf;
 						gain.gain.value = Math.min(1, Math.max(0, o.volume == null ? 0.8 : Number(o.volume)));
 						src.connect(gain).connect(audioCtx.destination);
-						src.onended = function() { if (source === src) { source = null; } resolve(true); };
+						src.onended = done;
 						source = src;
 						src.start();
+						deadline = setTimeout(function() { try { src.stop(); } catch (e) { /* already stopped */ } done(); }, buf.duration * 1000 + 2000);
 					});
 				});
 		}).catch(function(e) {
+			if (e && e.kind === "no-audio") { noAudioUntil = Date.now() + NO_AUDIO_REST; }
 			setStatus("studio", (e && e.kind) || "other");
 			console.warn("Voice: ElevenLabs failed (" + ((e && e.kind) || e) + "); using the browser voice");
 			return false;

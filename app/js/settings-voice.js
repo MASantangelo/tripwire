@@ -7,7 +7,8 @@ tripwire.settingsVoice = (function() {
 	var STATUS = {
 		"bad-key": "ElevenLabs refused the key.", "quota": "ElevenLabs says the account is out of credit.",
 		"rate-limited": "ElevenLabs is rate limiting; using the browser voice for now.",
-		"network": "Could not reach ElevenLabs.", "other": "ElevenLabs could not read that; using the browser voice."
+		"network": "Could not reach ElevenLabs.", "other": "ElevenLabs could not read that; using the browser voice.",
+		"no-audio": "This browser's audio did not start; using the browser voice for now."
 	};
 	var elevenLoadedFor = null, previewing = null;
 
