@@ -18,9 +18,11 @@ test("hovering a card's pilot icon shows who is there, after the map is redrawn"
 	// first card on screen.
 	const systemID = await page.evaluate(() => {
 		chain.redraw(); chain.redraw();
+		// A system on one card only: the All tab can show a system twice.
+		const once = n => document.querySelectorAll("#chainMap [data-nodeid='" + n.getAttribute("data-nodeid") + "']").length === 1;
 		const node = [...document.querySelectorAll("#chainMap [data-nodeid]")].find(n => {
 			const r = n.getBoundingClientRect();
-			return r.width && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
+			return once(n) && r.width && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
 		});
 		const id = node.getAttribute("data-nodeid");
 		chain.occupied([{ systemID: id, online: 1, count: 1 }]);
@@ -58,6 +60,10 @@ test("a pilots box at the map's right edge opens to the icon's left, whole and o
 	await page.setViewportSize({ width: 900, height: 800 });
 	await login(page, "Perimeter");
 	await page.waitForFunction(() => chain.data.rawMap && document.querySelector("#chainMap [data-nodeid]"), null, { timeout: 15000 });
+	// The edge under test is the map's. A saved panel layout wider than the
+	// window would put the window's edge first, so widen the window to it.
+	const panelRight = await page.evaluate(() => Math.ceil(document.getElementById("chainParent").getBoundingClientRect().right));
+	if (panelRight + 20 > 900) await page.setViewportSize({ width: panelRight + 20, height: 800 });
 
 	// Hold the map still, then scroll a card's pilot icon to just inside the
 	// right edge of the visible map.
@@ -67,9 +73,10 @@ test("a pilots box at the map's right edge opens to the icon's left, whole and o
 		const view = pane.getBoundingClientRect(), edge = Math.min(view.right, innerWidth) - 30;
 		const maxLeft = pane.scrollWidth - pane.clientWidth;
 		// A card whose icon the pane can scroll to that spot.
+		const once = n => document.querySelectorAll("#chainMap [data-nodeid='" + n.getAttribute("data-nodeid") + "']").length === 1;
 		const node = [...document.querySelectorAll("#chainMap [data-nodeid]")].find(n => {
 			const card = n.getBoundingClientRect(), want = pane.scrollLeft + card.right - edge;	// its icon is at its right
-			return card.width && want >= 0 && want <= maxLeft;
+			return once(n) && card.width && want >= 0 && want <= maxLeft;
 		});
 		const id = node.getAttribute("data-nodeid");
 		chain.occupied([{ systemID: id, online: 1, count: 2 }]);
