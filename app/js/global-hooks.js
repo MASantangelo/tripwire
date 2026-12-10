@@ -383,6 +383,62 @@ var WormholeTypeToolTips = new jBox("Tooltip", {
 	}
 });
 
+// The pilots box is drawn inside the scrolling chain map, so near the map's
+// right or bottom edge it used to open past the visible area and get cut off:
+// the names had loaded but nobody could see them. Open it to the right of the
+// pilot count as before, but move it to the left, or up, when it would not
+// fit. The pointer is hidden whenever the box has moved, since it would no
+// longer point at the count.
+var OCCUPIED_TIP_MARGIN = 6;	// px kept clear of the map's visible edge
+
+function placeOccupiedTip(tooltip) {
+	var parent = document.getElementById('chainParent');
+	var target = tooltip.target[0];
+	var targetPos = positionRelativeTo(target, parent);
+	var wrapper = tooltip.wrapper;
+	var width = wrapper.outerWidth(), height = wrapper.outerHeight();
+	var visible = {
+		left: parent.scrollLeft + OCCUPIED_TIP_MARGIN,
+		top: parent.scrollTop + OCCUPIED_TIP_MARGIN,
+		right: parent.scrollLeft + parent.clientWidth - OCCUPIED_TIP_MARGIN,
+		bottom: parent.scrollTop + parent.clientHeight - OCCUPIED_TIP_MARGIN
+	};
+	var x = targetPos.left + target.offsetWidth, y = targetPos.top - 3;
+	var moved = false;
+
+	if (x + width > visible.right && targetPos.left - 10 - width >= visible.left) {
+		x = targetPos.left - 10 - width;
+		moved = true;
+	}
+	if (y + height > visible.bottom) {
+		y = Math.max(visible.top, visible.bottom - height);
+		moved = true;
+	}
+
+	tooltip.options.position = {x: x, y: y};
+	if (tooltip.pointer && tooltip.pointer.element) {
+		tooltip.pointer.element.css('visibility', moved ? 'hidden' : '');
+	}
+	return {x: x, y: y, moved: moved};
+}
+
+function showOccupiedTip(tooltip, html) {
+	tooltip.setContent(html);
+	var wanted = placeOccupiedTip(tooltip);
+	tooltip.position();
+	if (!wanted.moved) { return; }
+
+	// jBox can land the box a few pixels away from the position asked for
+	// (its own offsets, the map's offset inside the scroll area). Measure
+	// where it really is and correct by the difference, once.
+	var landed = positionRelativeTo(tooltip.wrapper[0], document.getElementById('chainParent'));
+	var dx = landed.left - wanted.x, dy = landed.top - wanted.y;
+	if (Math.abs(dx) >= 1 || Math.abs(dy) >= 1) {
+		tooltip.options.position = {x: wanted.x - dx, y: wanted.y - dy};
+		tooltip.position();
+	}
+}
+
 var OccupiedToolTips = new jBox("Tooltip", {
 	pointer: "top:-3",
 	position: {x: "right", y: "center"},
@@ -400,13 +456,12 @@ var OccupiedToolTips = new jBox("Tooltip", {
 		var tooltip = this;
 		const nodeElemJ = this.source.closest("[data-nodeid]");
 		var systemID = nodeElemJ.data("nodeid");
-		var targetPos = positionRelativeTo(this.target[0], document.getElementById('chainParent'));
 
-		this.options.position = {x: targetPos.left + this.target[0].offsetWidth, y: targetPos.top - 3};
+		placeOccupiedTip(tooltip);
 
 		// Never a blank box: say what is happening until the names arrive, and
 		// say so if they do not.
-		tooltip.setContent("<span class='tip-muted'>Loading pilots\u2026</span>");
+		showOccupiedTip(tooltip, "<span class='tip-muted'>Loading pilots\u2026</span>");
 
 		$.ajax({
 			url: "occupants.php",
@@ -414,7 +469,7 @@ var OccupiedToolTips = new jBox("Tooltip", {
 			data: "systemID="+systemID,
 			cache: false
 		}).fail(function() {
-			tooltip.setContent("<span class='tip-muted'>Pilots unavailable</span>");
+			showOccupiedTip(tooltip, "<span class='tip-muted'>Pilots unavailable</span>");
 		}).done(function(data) {
 			if (data && data.occupants && data.occupants.length) {
 				var chars = "<table>";
@@ -425,9 +480,9 @@ var OccupiedToolTips = new jBox("Tooltip", {
 				}
 
 				chars += "</table>";
-				tooltip.setContent(chars);
+				showOccupiedTip(tooltip, chars);
 			} else {
-				tooltip.setContent("<span class='tip-muted'>No pilots here</span>");
+				showOccupiedTip(tooltip, "<span class='tip-muted'>No pilots here</span>");
 			}
 		});
 	}
