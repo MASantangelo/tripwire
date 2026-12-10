@@ -14,7 +14,7 @@ if(!$hook) {
 	die('No endpoint configured to send pings to on mask ' . $_SESSION['mask']);
 }
 
-$url_base = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http') . '://' . $_SERVER['SERVER_NAME'].dirname($_SERVER["REQUEST_URI"].'?');
+$url_base = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http') . '://' . $_SERVER['SERVER_NAME'].rtrim(dirname($_SERVER["REQUEST_URI"].'?'), '/');
 
 // Only the two ping types the dialog actually offers. Anything else would be
 // pasted verbatim into the corp channel, so an unrecognised value pings nobody.
