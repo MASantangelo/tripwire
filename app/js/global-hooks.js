@@ -428,9 +428,24 @@ var OccupiedToolTips = new jBox("Tooltip", {
 				tooltip.setContent(chars);
 			} else {
 				tooltip.setContent("<span class='tip-muted'>No pilots here</span>");
-			}				
+			}
 		});
 	}
+});
+
+// The chain map's tooltips live inside #chainMap so they scroll with the map,
+// but drawing the map replaces everything in #chainMap, their boxes included,
+// and jBox appends a box only once. Without this every chain tooltip opens
+// detached from the page after the first draw and shows nothing. Put the box
+// back before it opens.
+[SystemActivityToolTips, WormholeRouteToolTips, WormholeTypeToolTips, OccupiedToolTips].forEach(function(tip) {
+	var open = tip.open;
+	tip.open = function() {
+		if (this.wrapper && !document.documentElement.contains(this.wrapper[0])) {
+			this.wrapper.appendTo("#chainMap");
+		}
+		return open.apply(this, arguments);
+	};
 });
 
 $("#chainTabs").sortable({
