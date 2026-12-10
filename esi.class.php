@@ -199,6 +199,10 @@ class esi {
 		$result = $this->getAPI(self::$esiUrl . "/v2/characters/affiliation/", array(), json_encode($characterIDs));
 
 		$data = json_decode($result);
+		// On an error ESI answers with an object ({"error": "..."}), not a list.
+		if (!is_array($data)) {
+			return array();
+		}
 
 		$parsed = array();
 		foreach($data as $affil){
@@ -214,6 +218,10 @@ class esi {
 		}
 		$result = $this->getAPI(self::$esiUrl.'/v3/universe/names', array(), json_encode($ids));
 		$data = json_decode($result);
+		// On an error ESI answers with an object ({"error": "..."}), not a list.
+		if (!is_array($data)) {
+			return array();
+		}
 		$parsed = array();
 		foreach($data as $name)
 		{
