@@ -437,7 +437,7 @@ $system = $_REQUEST['system'] ?? '';
 
 	<div id="statusbar">
 		<span id="serverStatus" class="pointer" data-tooltip="EVE server status and player count"><span class="bar-label">Tranquility</span><span class="bar-value">??,???</span></span>
-		<span id="version" class="pointer" data-tooltip="Tripwire version"><span class="bar-label"><?= APP_NAME ?></span><span class="bar-value"><?= VERSION_TAG ?></span></span>
+		<span id="version" class="pointer" data-tooltip="<?= htmlspecialchars(VERSION_DETAIL) ?>"><span class="bar-label"><?= APP_NAME ?></span><span class="bar-value"><?= htmlspecialchars(VERSION_LABEL) ?></span></span>
 		<span class="bar-end"><button id="theme-toggle" class="themebtn" type="button" aria-label="Switch to light" title="Switch to light">&#9788;</button><span id="eveTime" class="pointer" data-tooltip="EVE time (UTC)"><span class="bar-label">EVE Time</span><span id="serverTime" class="bar-value">??:??</span></span></span>
 	</div>
 
