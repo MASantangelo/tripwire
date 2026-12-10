@@ -58,7 +58,7 @@ $startOnRegister = $success || ($error && strpos($error, 'register') === 0);
 			<?php if (brand_landing_mark()): ?><img class="brand-mark" src="<?= brand_h(brand_url(brand_landing_mark())) ?>" alt="<?= brand_h(brand()['corp']) ?>" /><?php endif; ?>
 			<h1><small><?= brand_h(brand()['tagline']) ?></small><?= APP_NAME ?></h1>
 			<p>Wormhole mapping for the corp: signatures, chains, and who is where. Sign in with your EVE character and the map is where you left it.</p>
-			<p class="version"><?= APP_NAME ?> <?= VERSION ?></p>
+			<p class="version" title="<?= htmlspecialchars(VERSION_DETAIL) ?>"><?= APP_NAME ?> <?= htmlspecialchars(VERSION_LABEL) ?></p>
 		</section>
 
 <?php if ($loggedIn): ?>

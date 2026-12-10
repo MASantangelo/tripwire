@@ -49,6 +49,11 @@ define('ENABLE_SEARCH_SCOPE', true);
 define('ENABLE_ANALYTICS', false);
 define('ENABLE_DONATIONS', false);
 
+// Running code you changed on top of a commit? Set a short label and change it
+// whenever you change JS/CSS, so browsers fetch the new files. The version shown
+// then reads "2.1 · <commit> · modified". Letters, digits, . _ - only.
+// define('LOCAL_MODIFIED', 'mysite1');
+
 // Discord integration
 /*define('DISCORD_WEB_HOOK', array(
 	'maskID' => 'https://discord.com/api/webhooks/[discord web hook url]'
