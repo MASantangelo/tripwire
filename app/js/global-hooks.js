@@ -389,7 +389,13 @@ var WormholeTypeToolTips = new jBox("Tooltip", {
 // pilot count as before, but move it to the left, or up, when it would not
 // fit. The pointer is hidden whenever the box has moved, since it would no
 // longer point at the count.
-var OCCUPIED_TIP_MARGIN = 6;	// px kept clear of the map's visible edge
+var OCCUPIED_TIP_MARGIN = 6;		// px kept clear of the map's visible edge
+var OCCUPIED_TIP_SIDE_WIDTH = 240;	// width assumed when choosing a side, so "Loading
+									// pilots…" and the names open on the same side
+
+// jBox lands a box a few pixels from the position asked for (its own offsets,
+// the map's offset inside the scroll area). Measured once, then applied up front.
+var occupiedTipOffset = {x: 0, y: 0};
 
 function placeOccupiedTip(tooltip) {
 	var parent = document.getElementById('chainParent');
@@ -404,15 +410,20 @@ function placeOccupiedTip(tooltip) {
 		bottom: parent.scrollTop + parent.clientHeight - OCCUPIED_TIP_MARGIN
 	};
 	var x = targetPos.left + target.offsetWidth, y = targetPos.top - 3;
+	var sideWidth = Math.max(width, OCCUPIED_TIP_SIDE_WIDTH);
 	var moved = false;
 
-	if (x + width > visible.right && targetPos.left - 10 - width >= visible.left) {
+	if (x + sideWidth > visible.right && targetPos.left - 10 - sideWidth >= visible.left) {
 		x = targetPos.left - 10 - width;
 		moved = true;
 	}
 	if (y + height > visible.bottom) {
 		y = Math.max(visible.top, visible.bottom - height);
 		moved = true;
+	}
+	if (moved) {
+		x -= occupiedTipOffset.x;
+		y -= occupiedTipOffset.y;
 	}
 
 	tooltip.options.position = {x: x, y: y};
@@ -422,21 +433,27 @@ function placeOccupiedTip(tooltip) {
 	return {x: x, y: y, moved: moved};
 }
 
+// Put new content in the box and show it once, already in its final place.
+// Drawing it first where it did not fit and then moving it made the box jump
+// near the edges of the map.
 function showOccupiedTip(tooltip, html) {
+	var wrapper = tooltip.wrapper;
+	wrapper.css('visibility', 'hidden');
 	tooltip.setContent(html);
 	var wanted = placeOccupiedTip(tooltip);
 	tooltip.position();
-	if (!wanted.moved) { return; }
 
-	// jBox can land the box a few pixels away from the position asked for
-	// (its own offsets, the map's offset inside the scroll area). Measure
-	// where it really is and correct by the difference, once.
-	var landed = positionRelativeTo(tooltip.wrapper[0], document.getElementById('chainParent'));
-	var dx = landed.left - wanted.x, dy = landed.top - wanted.y;
-	if (Math.abs(dx) >= 1 || Math.abs(dy) >= 1) {
-		tooltip.options.position = {x: wanted.x - dx, y: wanted.y - dy};
-		tooltip.position();
+	// Before jBox has shown the box (still inside onOpen) it can't be measured.
+	if (wanted.moved && wrapper.is(':visible')) {
+		var landed = positionRelativeTo(wrapper[0], document.getElementById('chainParent'));
+		var dx = landed.left - wanted.x, dy = landed.top - wanted.y;
+		if (Math.abs(dx) >= 1 || Math.abs(dy) >= 1) {
+			occupiedTipOffset = {x: occupiedTipOffset.x + dx, y: occupiedTipOffset.y + dy};
+			tooltip.options.position = {x: wanted.x - dx, y: wanted.y - dy};
+			tooltip.position();
+		}
 	}
+	wrapper.css('visibility', '');
 }
 
 var OccupiedToolTips = new jBox("Tooltip", {
@@ -450,14 +467,12 @@ var OccupiedToolTips = new jBox("Tooltip", {
 	responsiveWidth: false,
 	reposition: true,
 	repositionOnOpen: true,
-	repositionOnContent: true,
+	repositionOnContent: false,	// showOccupiedTip places the box itself
 	createOnInit: true,
 	onOpen: function() {
 		var tooltip = this;
 		const nodeElemJ = this.source.closest("[data-nodeid]");
 		var systemID = nodeElemJ.data("nodeid");
-
-		placeOccupiedTip(tooltip);
 
 		// Never a blank box: say what is happening until the names arrive, and
 		// say so if they do not.
