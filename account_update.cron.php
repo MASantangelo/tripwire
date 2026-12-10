@@ -8,7 +8,9 @@ require('esi.class.php');
 
 $esi = new esi();
 
-$query = 'SELECT c.characterID FROM active a INNER JOIN characters c ON a.userID = c.userID';
+// ESI rejects the whole request if an ID appears twice, and `active` has a row
+// per open Tripwire tab, so a pilot with two tabs open would be listed twice.
+$query = 'SELECT DISTINCT c.characterID FROM active a INNER JOIN characters c ON a.userID = c.userID';
 $stmt = $mysql->prepare($query);
 $stmt->execute();
 $characterIDs = $stmt->fetchAll(PDO::FETCH_COLUMN);
@@ -21,7 +23,9 @@ if ($characterIDs && count($characterIDs) > 0) {
         $corporationIDs[] = $affil->corporation_id;
     }
 
-    $names = $esi->getNames($corporationIDs);
+    // One entry per corporation, not per character: two pilots from the same
+    // corporation would otherwise put its ID in twice and ESI would refuse.
+    $names = $esi->getNames(array_values(array_unique($corporationIDs)));
     $query = 'UPDATE characters SET corporationID = :corporationID, corporationName = :corporationName, ban = 0, admin = 0 WHERE characterID = :characterID AND corporationID <> :corporationID';
     $stmt = $mysql->prepare($query);
     foreach ($characterIDs AS $characterID) {
