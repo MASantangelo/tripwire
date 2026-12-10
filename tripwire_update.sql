@@ -193,11 +193,13 @@ DO
      );;
 DELIMITER ;
 
+-- Runs 30 seconds after wormholeClean: both lock rows in `signatures`, and when they
+-- fired in the same second they deadlocked (MySQL cancels one; it reran a minute later).
 DROP EVENT IF EXISTS `signatureClean`;
 DELIMITER ;;
 CREATE EVENT `signatureClean`
 ON SCHEDULE EVERY 1 MINUTE
-STARTS CURRENT_TIMESTAMP
+STARTS CURRENT_TIMESTAMP + INTERVAL 30 SECOND
 ON COMPLETION NOT PRESERVE
 ENABLE
 DO
@@ -272,36 +274,10 @@ BEGIN
 END;;
 DELIMITER ;
 
+-- wormholeCritical repeated the first two statements of wormholeClean every minute,
+-- on the same rows at the same second, and deadlocked with it. wormholeClean does the
+-- work on its own; the DROP removes the event from databases that still have it.
 DROP EVENT IF EXISTS `wormholeCritical`;
-DELIMITER ;;
-CREATE EVENT `wormholeCritical`
-ON SCHEDULE EVERY 1 MINUTE
-STARTS CURRENT_TIMESTAMP
-ON COMPLETION NOT PRESERVE
-ENABLE
-DO
-BEGIN
-    UPDATE signatures s
-    INNER JOIN wormholes w
-       ON (s.id = w.initialID OR s.id = w.secondaryID)
-      AND w.life = 'stable'
-       SET s.modifiedByID = 0,
-           s.modifiedByName = 'Tripwire',
-           s.modifiedTime = NOW()
-     WHERE s.type = 'wormhole'
-       AND s.lifeLength <> 0
-       AND s.lifeLeft < NOW() + INTERVAL 4 HOUR;
-
-    UPDATE wormholes w
-    INNER JOIN signatures s
-       ON (s.id = w.initialID OR s.id = w.secondaryID)
-      AND s.type = 'wormhole'
-      AND w.life = 'stable'
-      AND s.lifeLength <> 0
-      AND s.lifeLeft < NOW() + INTERVAL 4 HOUR
-       SET w.life = 'critical';
-END;;
-DELIMITER ;
 
 -- The server must have event_scheduler=ON for these events to execute.
 SELECT @@event_scheduler AS event_scheduler;
