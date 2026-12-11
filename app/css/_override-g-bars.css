@@ -69,8 +69,6 @@
 	gap: var(--space-1);
 	float: none;
 }
-/* The hide control sits after the right group. */
-.gridWidget > .controls > .bar-right ~ .panel-hide { margin-left: 0; }
 
 /* The signature count belongs with the title, as a chip. */
 .controls .bar-count {

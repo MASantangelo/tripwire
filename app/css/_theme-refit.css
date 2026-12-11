@@ -244,11 +244,8 @@ kbd { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
    sits at the label weight at rest and comes up on approach, so eleven
    controls on a strip read as three things. */
 .gridWidget > .controls > .bar-right .bar-btn,
-.gridWidget > .controls > .bar-right .panel-hide,
-.gridWidget > .controls > .panel-hide,
 #chainWidget > .controls > .bar-btn.bar-icon { color: var(--muted-foreground); }
 .gridWidget > .controls > .bar-right .bar-btn:hover,
-.gridWidget > .controls > .panel-hide:hover,
 #chainWidget > .controls > .bar-btn.bar-icon:hover { color: var(--foreground); }
 .gridWidget > .controls > .bar-right .bar-btn.bar-toggle.active { color: var(--primary); }
 

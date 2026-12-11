@@ -147,7 +147,6 @@
 @media (pointer: coarse) {
 	.controls i,
 	.controls span.control,
-	.panel-hide,
 	#topbar i,
 	.quickSelectBar button {
 		min-width: 44px;

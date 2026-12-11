@@ -136,12 +136,10 @@ body { font-size: var(--fs-base); }
 
 /* ============================================================================
    PHONE, LEFTOVERS FROM _override-d
-   The chain tab strip scrolls internally -- its children past the edge are
-   expected -- but the panel-hide control was being pushed off with them.
-   Hiding the chain on a phone is not a thing anyone does.
+   The chain tab strip scrolls internally: its children past the edge are
+   expected.
    ========================================================================= */
 @media (max-width: 767px), (max-height: 599px) {
-	#chainWidget > .controls .panel-hide { display: none !important; }
 	#chainTabs { flex: 1 1 auto; max-width: 100%; }
 }
 

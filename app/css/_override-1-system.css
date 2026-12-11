@@ -192,10 +192,8 @@ a:hover { color: var(--primary); text-decoration: underline; }
 
 .ui-dialog .ui-dialog-buttonpane .ui-dialog-buttonset { float: none; text-align: right; }
 
-/* The dialog's own close affordance, and the panel hide control, are the same
-   thing and should look it. */
-.ui-dialog .ui-dialog-titlebar-close,
-.panel-hide {
+/* The dialog's own close affordance. */
+.ui-dialog .ui-dialog-titlebar-close {
 	order: 99;
 	margin-left: auto;
 	width: auto; height: auto;
@@ -208,8 +206,7 @@ a:hover { color: var(--primary); text-decoration: underline; }
 	padding: 0 var(--space-1);
 	cursor: pointer;
 }
-.ui-dialog .ui-dialog-titlebar-close:hover,
-.panel-hide:hover { color: var(--destructive); background: none; }
+.ui-dialog .ui-dialog-titlebar-close:hover { color: var(--destructive); background: none; }
 .ui-dialog .ui-dialog-titlebar-close .ui-icon { display: none; }
 .ui-dialog .ui-dialog-titlebar-close::after { content: "\00d7"; }
 

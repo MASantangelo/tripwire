@@ -460,7 +460,7 @@ test.describe("Routes panel", () => {
 		expect(new Set(await tops()).size).toBe(1);                       // one row
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-		await page.locator("#routesWidget .panel-hide").click();
+		await page.evaluate(() => tripwire.panels.setVisible("routesWidget", false));	// as Settings -> Display does
 		await expect(page.locator("#routesWidget")).toBeHidden();
 		expect(await columns()).toBe(3);
 		expect(await page.evaluate(() => document.querySelector(".gridster > ul").style.gridTemplateColumns)).toBe("");   // the stylesheet's own three

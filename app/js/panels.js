@@ -102,8 +102,11 @@ tripwire.panels = (function() {
     function toggle(id) { setVisible(id, !isVisible(id)); }
 
     // Give each panel a titled header so it reads as a card rather than an
-    // unlabelled box, and a control to put it away. Runs once; the title is
-    // prepended into the existing .controls bar so no markup moves.
+    // unlabelled box. Runs once; the title is prepended into the existing
+    // .controls bar so no markup moves. There is no close button on the
+    // panel: one sat in every header, and pilots hid panels by fumbling it.
+    // Panels are shown and hidden in Settings -> Display -> Panels, the
+    // panel menu, and the command palette.
     function decorate() {
         PANELS.forEach(function(p) {
             var $w = $("#" + p.id);
@@ -117,15 +120,6 @@ tripwire.panels = (function() {
                       .append($('<span class="panel-title-short"></span>').text(p.short));
             } else { $title.text(p.title); }
             $controls.prepend($title);
-
-            $('<span class="panel-hide" role="button" tabindex="0" ' +
-              'data-tooltip="Hide this panel">&times;</span>')
-                .on("click keydown", function(e) {
-                    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") { return; }
-                    e.preventDefault();
-                    setVisible(p.id, false);
-                })
-                .appendTo($controls);
         });
     }
 
