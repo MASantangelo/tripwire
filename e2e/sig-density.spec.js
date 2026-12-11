@@ -79,10 +79,10 @@ test("Auto goes compact only while the signatures shown would scroll", async ({ 
 
 	const all = await agrees("every signature");
 	// Filter down to one group: fewer rows, and Auto follows
-	const groups = ["Combat", "Relic", "Data", "Gas", "Ore", "Unknown"];
-	for (const g of groups) { await page.locator("#sigFilterBar").getByText(g, { exact: true }).click(); }
+	const wormholes = page.locator('#sigFilterBar [data-group-chip="wormhole"]');
+	await wormholes.click();
 	const few = await agrees("wormholes only");
-	for (const g of groups) { await page.locator("#sigFilterBar").getByText(g, { exact: true }).click(); }
+	await wormholes.click();
 	await agrees("every signature again");
 	test.skip(all === few, "this window did not put the full list and the filtered list on either side of fitting");
 });

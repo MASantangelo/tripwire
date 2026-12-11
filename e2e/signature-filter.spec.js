@@ -1,7 +1,8 @@
-// The signature filter chips are on/off per group: lit means shown, a click
-// hides that group and says so, a second click brings it back, and "Show all"
-// undoes everything. Uses the rows already on the map; filter state lives in
-// this browser only.
+// The signature filter chips work as Material's filter chips do: with none
+// selected nothing is filtered; a click selects a chip, ticked and filled,
+// and the table shows only the selected groups; more chips add groups; a
+// second click deselects; "Show all" clears everything. Uses rows made in
+// the page; filter state lives in this browser only.
 const { test } = require("@playwright/test");
 const { login, expect } = require("./helpers");
 
@@ -40,44 +41,52 @@ async function withRows(page) {
 }
 const shownGroups = page => page.evaluate(() => [...document.querySelectorAll("#sigTable tbody tr[data-id]")].filter(r => r.offsetHeight).map(r => r.getAttribute("data-group")));
 
-test("a group chip hides its group and shows it, and Show all undoes it", async ({ page }) => {
+test("a chip shows only its group, more chips add groups, and Show all clears them", async ({ page }) => {
 	await withRows(page);
 
 	const all = await shownGroups(page);
 	expect(all).toEqual(["wormhole", "wormhole", "combat", "relic"]);
-	const group = "wormhole", others = ["combat", "relic"];
-	const chip = page.locator(`[data-group-chip="${group}"]`), reset = page.locator("[data-reset-chip]");
+	const wormhole = page.locator('[data-group-chip="wormhole"]'), combat = page.locator('[data-group-chip="combat"]');
+	const reset = page.locator("[data-reset-chip]");
 
-	// Every chip starts on, and nothing is hidden.
+	// None selected, nothing filtered.
 	await expect(page.locator("[data-group-chip]")).toHaveCount(7);
-	for (const c of await page.locator("[data-group-chip]").all()) { await expect(c).toHaveAttribute("aria-pressed", "true"); }
+	for (const c of await page.locator("[data-group-chip]").all()) { await expect(c).toHaveAttribute("aria-pressed", "false"); }
 	await expect(reset).toBeHidden();
 
-	// Off: that group goes, the others stay, and the chip says it is off.
-	const look = () => chip.evaluate(e => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderStyle, s.textDecorationLine].join(" "); });
+	// One click: only that group, and the chip looks selected, ticked, without moving.
+	const look = (chip) => chip.evaluate(e => { const s = getComputedStyle(e), t = getComputedStyle(e, "::before"); return [s.backgroundColor, s.borderTopColor, t.color].join(" "); });
 	await page.mouse.move(1, 1);
-	const onLook = await look();
-	await chip.click();
+	const plain = await look(wormhole), box = await wormhole.boundingBox();
+	await wormhole.click();
 	await page.mouse.move(1, 1);
-	await expect(chip).toHaveAttribute("aria-pressed", "false");
-	expect(await look()).not.toBe(onLook);
-	expect(await shownGroups(page)).toEqual(others);
+	await page.waitForTimeout(200);	// past the colour transition
+	await expect(wormhole).toHaveAttribute("aria-pressed", "true");
+	expect(await look(wormhole)).not.toBe(plain);
+	expect(await wormhole.boundingBox()).toEqual(box);
+	expect(await shownGroups(page)).toEqual(["wormhole", "wormhole"]);
 	await expect(reset).toBeVisible();
-	await expect(page.locator("#sigFilterBar .sig-stats")).toContainText(others.length + " of " + all.length);
+	await expect(page.locator("#sigFilterBar .sig-stats")).toContainText("2 of " + all.length);
 
-	// On again: back as it was.
-	await chip.click();
+	// A second chip adds its group.
+	await combat.click();
+	expect(await shownGroups(page)).toEqual(["wormhole", "wormhole", "combat"]);
+
+	// Deselecting both: back to everything.
+	await wormhole.click();
+	expect(await shownGroups(page)).toEqual(["combat"]);
+	await combat.click();
 	expect(await shownGroups(page)).toEqual(all);
 	await expect(reset).toBeHidden();
 
-	// Two groups off and Unscanned only on: one click on Show all restores everything.
-	await chip.click();
-	await page.locator('[data-group-chip="combat"]').click();
+	// A group and Unscanned only together; one click on Show all clears both.
+	await wormhole.click();
 	await page.locator("[data-unscanned-chip]").click();
-	await expect(page.locator("[data-unscanned-chip]")).toHaveAttribute("aria-pressed", "true");
+	expect(await shownGroups(page)).toEqual(["wormhole"]);	// the unscanned one
 	await reset.click();
 	expect(await shownGroups(page)).toEqual(all);
 	await expect(reset).toBeHidden();
+	await expect(wormhole).toHaveAttribute("aria-pressed", "false");
 	await expect(page.locator("[data-unscanned-chip]")).toHaveAttribute("aria-pressed", "false");
 });
 
@@ -93,13 +102,17 @@ test("Unscanned only keeps to the rows still to scan, and its chip does not move
 	await expect(chip).toHaveAttribute("aria-pressed", "false");
 });
 
-test("a filter saved by the old bar opens as the same view", async ({ page }) => {
-	// The old bar saved the groups picked to show, and a scan cycle.
-	await page.addInitScript(() => { localStorage.setItem("tripwire:signatures:filter", JSON.stringify({ groups: ["wormhole"], scan: "unscanned" })); });
-	await login(page, "Perimeter");
-	const state = await page.evaluate(() => tripwire.sigFilter.state());
-	expect(state).toEqual({ hidden: ["combat", "relic", "data", "gas", "ore", "unknown"], unscannedOnly: true });
-	await expect(page.locator('[data-group-chip="wormhole"]')).toHaveAttribute("aria-pressed", "true");
-	await expect(page.locator('[data-group-chip="combat"]')).toHaveAttribute("aria-pressed", "false");
-	await page.locator("[data-reset-chip]").click();
-});
+// Filters saved by the two earlier bars open as the same view.
+for (const [saved, expected, label] of [
+	[{ groups: ["wormhole"], scan: "unscanned" }, { selected: ["wormhole"], unscannedOnly: true }, "the first bar (groups picked to show)"],
+	[{ hidden: ["combat", "relic", "data", "gas", "ore", "unknown"], unscannedOnly: false }, { selected: ["wormhole"], unscannedOnly: false }, "the on/off bar (groups hidden)"],
+	[{ hidden: [], unscannedOnly: true }, { selected: [], unscannedOnly: true }, "the on/off bar with nothing hidden"]
+]) {
+	test(`a filter saved by ${label} opens as the same view`, async ({ page }) => {
+		await page.addInitScript((s) => { localStorage.setItem("tripwire:signatures:filter", JSON.stringify(s)); }, saved);
+		await login(page, "Perimeter");
+		expect(await page.evaluate(() => tripwire.sigFilter.state())).toEqual(expected);
+		for (const key of expected.selected) { await expect(page.locator(`[data-group-chip="${key}"]`)).toHaveAttribute("aria-pressed", "true"); }
+		await expect(page.locator('[data-group-chip="combat"]')).toHaveAttribute("aria-pressed", "false");
+	});
+}

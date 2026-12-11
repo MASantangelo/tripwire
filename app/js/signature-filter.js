@@ -5,12 +5,17 @@
 // holds -- signature type, name, and the linked wormhole -- so this adds no
 // schema and no requests.
 //
-// Each group chip is on/off for that group: lit means shown, which is where
-// every chip starts; click to hide the group, click again to show it. (It was
-// a "show only" pick, with nothing picked meaning everything: the first click
-// on any chip hid every other group, and the "All" chip cycled through three
-// scan states. Pilots could not tell what a click had done or how to undo it.)
-// "Show all" appears while anything is hidden, and undoes everything at once.
+// Filter chips, as Material's filter chips (and Gmail, GitHub, Linear) work:
+// with none selected nothing is filtered, and the chips are plain outlines.
+// Click one and it is selected, ticked and filled, and the table shows only
+// that group; select more to show any of them; click again to deselect.
+// "Unscanned only" applies on top. "Show all" appears while anything is
+// filtering and clears it at once.
+//
+// (Pilots asked to show only wormholes; hiding the other six took six
+// clicks. An earlier "show only" bar confused pilots because a selected
+// chip looked like a hovered one and an "All" chip cycled three states.
+// Selected is now unmistakable, and there is no "All" chip.)
 //
 // Additive: the table markup in addSignature.js is untouched. Rows are tagged
 // after render and filtered by visibility, which survives the five-second
@@ -38,21 +43,26 @@ tripwire.sigFilter = (function() {
 	var state = load();
 	var $bar, $stats;
 
-	// {hidden: [group keys], unscannedOnly: bool}. A filter saved by the old
-	// bar ({groups: picked, scan}) becomes the same view in the new terms.
+	// {selected: [group keys], unscannedOnly: bool}; no group selected means
+	// every group. Filters saved by the earlier bars open as the same view:
+	// {hidden: [...]} (groups switched off) and {groups: [...], scan}.
 	function load() {
-		var fresh = {hidden: [], unscannedOnly: false};
+		var fresh = {selected: [], unscannedOnly: false};
+		var known = function(list) { return list.filter(function(k) { return KEYS.indexOf(k) > -1; }); };
 		try {
 			var raw = JSON.parse(localStorage.getItem(STORE));
 			if (!raw) { return fresh; }
+			if (Array.isArray(raw.selected)) {
+				return {selected: known(raw.selected), unscannedOnly: !!raw.unscannedOnly};
+			}
 			if (Array.isArray(raw.hidden)) {
-				return {hidden: raw.hidden.filter(function(k) { return KEYS.indexOf(k) > -1; }), unscannedOnly: !!raw.unscannedOnly};
+				var hidden = known(raw.hidden);
+				// Everything hidden showed nothing at all; that is no view worth keeping
+				var shown = hidden.length && hidden.length < KEYS.length ? KEYS.filter(function(k) { return hidden.indexOf(k) < 0; }) : [];
+				return {selected: shown, unscannedOnly: !!raw.unscannedOnly};
 			}
 			if (Array.isArray(raw.groups)) {
-				return {
-					hidden: raw.groups.length ? KEYS.filter(function(k) { return raw.groups.indexOf(k) < 0; }) : [],
-					unscannedOnly: raw.scan === "unscanned"
-				};
+				return {selected: known(raw.groups), unscannedOnly: raw.scan === "unscanned"};
 			}
 		} catch (e) { /* absent or corrupt -- fall through to defaults */ }
 		return fresh;
@@ -62,7 +72,7 @@ tripwire.sigFilter = (function() {
 		try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
 	}
 
-	function filtering() { return state.hidden.length > 0 || state.unscannedOnly; }
+	function filtering() { return state.selected.length > 0 || state.unscannedOnly; }
 
 	function signatures() {
 		return (tripwire.client && tripwire.client.signatures) || {};
@@ -113,7 +123,7 @@ tripwire.sigFilter = (function() {
 			       .attr("data-activity", ACTIVITY[group] || "")
 			       .toggleClass("sig-unscanned", !scanned);
 
-			var hidden = state.hidden.indexOf(group) > -1 || (state.unscannedOnly && scanned);
+			var hidden = (state.selected.length > 0 && state.selected.indexOf(group) < 0) || (state.unscannedOnly && scanned);
 			if (!hidden) { shown++; }
 			$(this).toggleClass("sig-filtered", hidden);
 		});
@@ -129,11 +139,12 @@ tripwire.sigFilter = (function() {
 
 		if ($bar) {
 			$bar.find("[data-group-chip]").each(function() {
-				var key = $(this).attr("data-group-chip"), on = state.hidden.indexOf(key) < 0;
+				var key = $(this).attr("data-group-chip"), on = state.selected.indexOf(key) > -1;
 				var g = GROUPS[KEYS.indexOf(key)];
-				$(this).toggleClass("is-off", !on)
+				$(this).toggleClass("on", on)
 				       .attr("aria-pressed", on ? "true" : "false")
-				       .attr("title", (on ? "Hide " : "Show ") + g.plural);
+				       .attr("title", on ? "Stop filtering to " + g.plural :
+				                     (state.selected.length ? "Also show " : "Show only ") + g.plural);
 			});
 			$bar.find("[data-unscanned-chip]")
 				.toggleClass("on", state.unscannedOnly)
@@ -143,8 +154,8 @@ tripwire.sigFilter = (function() {
 	}
 
 	function toggleGroup(key) {
-		var i = state.hidden.indexOf(key);
-		if (i > -1) { state.hidden.splice(i, 1); } else { state.hidden.push(key); }
+		var i = state.selected.indexOf(key);
+		if (i > -1) { state.selected.splice(i, 1); } else { state.selected.push(key); }
 		save(); apply();
 	}
 
@@ -154,7 +165,7 @@ tripwire.sigFilter = (function() {
 	}
 
 	function showAll() {
-		state.hidden = []; state.unscannedOnly = false;
+		state.selected = []; state.unscannedOnly = false;
 		save(); apply();
 	}
 

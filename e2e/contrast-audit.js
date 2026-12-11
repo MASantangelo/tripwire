@@ -3,7 +3,7 @@
 // Colours are resolved by painting them on a canvas, so oklch, color-mix and
 // alpha all count; backgrounds are composited up the ancestors. Disabled
 // controls are exempt, as are text-only buttons and tabs (no edge to see).
-module.exports = function contrastAudit(rootSel, skipAccentFills) {
+module.exports = function contrastAudit(rootSel, skipAccent) {
 	const cv = document.createElement("canvas"); cv.width = cv.height = 1;
 	const cx = cv.getContext("2d", { willReadFrequently: true });
 	const rgba = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = "#000"; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
@@ -17,7 +17,7 @@ module.exports = function contrastAudit(rootSel, skipAccentFills) {
 	const name = (el) => { let s = el.tagName.toLowerCase(); if (el.id) s += "#" + el.id; else if (typeof el.className === "string" && el.className.trim()) s += "." + el.className.trim().split(/\s+/).slice(0, 2).join("."); return s; };
 	const path = (el) => { const p = []; for (let n = el; n && n.nodeType === 1 && p.length < 3; n = n.parentElement) p.unshift(name(n)); return p.join(" > "); };
 	const hex = (c) => "#" + c.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
-	const accent = skipAccentFills ? (() => { const probe = document.createElement("i"); probe.style.color = "var(--primary)"; document.body.appendChild(probe); const c = rgba(getComputedStyle(probe).color); probe.remove(); return c; })() : null;
+	const accent = skipAccent ? (() => { const probe = document.createElement("i"); probe.style.color = "var(--primary)"; document.body.appendChild(probe); const c = rgba(getComputedStyle(probe).color); probe.remove(); return c; })() : null;
 	const root = document.querySelector(rootSel); const out = { text: [], edges: [] };
 	for (const el of root.querySelectorAll("*")) {
 		if (!visible(el)) continue;
@@ -34,7 +34,7 @@ module.exports = function contrastAudit(rootSel, skipAccentFills) {
 			const size = parseFloat(cs.fontSize), bold = +cs.fontWeight >= 700;
 			const need = (size >= 24 || (size >= 18.66 && bold)) ? 3 : 4.5;
 			const r = ratio(fg, bgSelf.c);
-			if (r < need && !el.disabled && el.getAttribute("aria-disabled") !== "true") out.text.push({ r: +r.toFixed(2), need, text: text.slice(0, 30), size, fg: hex(fg), bg: hex(bgSelf.c), at: path(el), placeholder: isField && !el.value, disabled: !!el.disabled || el.getAttribute("aria-disabled") === "true" });
+			if (r < need && !(accent && ratio(fg, accent) < 1.1) && !el.disabled && el.getAttribute("aria-disabled") !== "true") out.text.push({ r: +r.toFixed(2), need, text: text.slice(0, 30), size, fg: hex(fg), bg: hex(bgSelf.c), at: path(el), placeholder: isField && !el.value, disabled: !!el.disabled || el.getAttribute("aria-disabled") === "true" });
 		}
 		// Control edges: fields, buttons, chips with a border or a fill of their own
 		const isControl = isField || el.tagName === "BUTTON" || /button|chip|toggle|ui-button/.test(String(el.className)) || (el.tagName === "LABEL" && el.htmlFor && /radio|checkbox/.test((document.getElementById(el.htmlFor) || {}).type || ""));
@@ -46,7 +46,7 @@ module.exports = function contrastAudit(rootSel, skipAccentFills) {
 			const edge = Math.max(bw ? ratio(over(border, outside), outside) : 1, ratio(fill, outside));
 			// No edge drawn at all (a text button or tab): nothing to measure
 			const textOnly = (!bw || border[3] === 0 || ratio(over(border, outside), outside) < 1.1) && ratio(fill, outside) < 1.1;
-			const accentFill = accent && ratio(fill, accent) < 1.1;
+			const accentFill = accent && (ratio(fill, accent) < 1.1 || (bw && ratio(over(border, outside), accent) < 1.1));
 			if (edge < 3 && !textOnly && !accentFill && !el.disabled && !/buttonpane|buttonset/.test(String(el.className))) out.edges.push({ r: +edge.toFixed(2), text: (text || el.title || el.getAttribute("aria-label") || "").slice(0, 24), border: bw ? hex(over(border, outside)) : "none", fill: hex(fill), outside: hex(outside), at: path(el) });
 		}
 	}

@@ -37,11 +37,11 @@ for (const pack of packs) {
 }
 
 // What the screens actually draw, with each pack the server can switch to.
-// Left out on purpose: the accent used as text (the "Active" character
-// badge) and as a fill (Save, the chosen segment), which some packs' accents
-// cannot carry on their own ground. That is the brand colour itself, a call
-// for each pack. Text on the accent is checked, in the pack test above.
-const ACCENT_AS_TEXT = /char-badge/;
+// Left out on purpose: the accent used as text ("Show all", the "Active"
+// character badge), as a fill (Save, the chosen segment) or as an edge (a
+// selected filter chip), which some packs' accents cannot carry on their own
+// ground. That is the brand colour itself, a call for each pack. Text on the
+// accent is checked, in the pack test above.
 for (const pack of packs.filter(p => p !== "example")) {
 	for (const scheme of ["dark", "light"]) {
 		test(`Settings and the signature dialog are readable: ${pack}, ${scheme}`, async ({ page, context }) => {
@@ -53,9 +53,14 @@ for (const pack of packs.filter(p => p !== "example")) {
 			const audit = async (where, root) => {
 				await page.waitForTimeout(250);	// past the .12s colour transitions
 				const r = await page.evaluate(`(${contrastAudit.toString()})(${JSON.stringify(root)}, true)`);
-				r.text.filter(t => !ACCENT_AS_TEXT.test(t.at)).forEach(t => failures.push(`${where}: text "${t.text}" ${t.fg} on ${t.bg} = ${t.r} (needs ${t.need}) at ${t.at}`));
+				r.text.forEach(t => failures.push(`${where}: text "${t.text}" ${t.fg} on ${t.bg} = ${t.r} (needs ${t.need}) at ${t.at}`));
 				r.edges.forEach(e => failures.push(`${where}: edge of "${e.text}" ${e.border}/${e.fill} on ${e.outside} = ${e.r} at ${e.at}`));
 			};
+			await page.addInitScript(() => { try { localStorage.removeItem("tripwire:signatures:filter"); } catch (e) {} });
+			await page.locator('#sigFilterBar [data-group-chip="wormhole"]').click();	// one chip selected, the rest plain
+			await page.mouse.move(1, 1);
+			await audit("Signature filter", "#sigFilterBar");
+			await page.locator("#sigFilterBar [data-reset-chip]").click();
 			await page.click("#settings");
 			for (const tab of ["account", "map", "signatures", "display", "voice", "bookmarks"]) {
 				await page.click(`#optionsAccordion [role=tab][data-tab=${tab}]`);
