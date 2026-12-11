@@ -117,22 +117,31 @@
    icon. Draw the state instead, and only on the column actually sorted. */
 #sigTable th.sortable i[data-icon=""] { display: none; }
 
-#sigTable th.sortable::after {
+/* The arrow sits on the label's line, to its left. It used to follow the
+   label: the label is a block, so the arrow dropped to its own line under
+   it, just where the pointer hangs after a click, and pilots sorting a
+   column could not see which way it went. The sorted column's label also
+   stays bright, so it reads even with the pointer on it. Every label keeps
+   the arrow's room, so sorting does not shift it. */
+#sigTable th.sortable .tablesorter-header-inner::before {
 	content: "";
 	display: inline-block;
+	vertical-align: middle;
 	width: 0; height: 0;
-	margin-left: var(--space-1);
-	border-left: 3px solid transparent;
-	border-right: 3px solid transparent;
+	margin-right: var(--space-1);
+	border-left: 4px solid transparent;
+	border-right: 4px solid transparent;
 	opacity: 0;
 	transition: opacity .12s ease;
 }
-#sigTable th.tablesorter-headerAsc::after {
-	border-bottom: 4px solid var(--primary);
+#sigTable th.tablesorter-headerAsc,
+#sigTable th.tablesorter-headerDesc { color: var(--foreground); }
+#sigTable th.tablesorter-headerAsc .tablesorter-header-inner::before {
+	border-bottom: 5px solid var(--primary);
 	opacity: 1;
 }
-#sigTable th.tablesorter-headerDesc::after {
-	border-top: 4px solid var(--primary);
+#sigTable th.tablesorter-headerDesc .tablesorter-header-inner::before {
+	border-top: 5px solid var(--primary);
 	opacity: 1;
 }
 

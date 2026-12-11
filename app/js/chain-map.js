@@ -451,7 +451,8 @@ var chain = new function() {
 			var node = chainLinks[x];
 			var row = {c: []};
 			
-			const sigText = options.chain["node-reference"] == "id" ? (node.child.signatureID ? node.child.signatureID.substring(0, 3) : "???") :
+			// Capitals, as the Signatures panel shows the ID (it is stored in lower case)
+			const sigText = options.chain["node-reference"] == "id" ? (node.child.signatureID ? node.child.signatureID.substring(0, 3).toUpperCase() : "???") :
 					(node.child.type || "(?)");
 			// A card is one size, whatever its route: past CARD_JUMPS the squares
 			// would not fit, and the card shows the jump count instead, as it
