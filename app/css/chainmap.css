@@ -200,12 +200,13 @@ div.node.eol-1h-chain {
 }
 
 /* These styles need the specific selectors because they need to override presets */
-.critical, .node .critical, #guide .critical { border-color: var(--data-critical); }
-.destab, .node .destab, #guide .destab { border-color: var(--data-warn); }
-.gate, .node .gate, #guide .gate { border-color: darkgray; }
-.eol, .node .eol, #guide .eol { border-style: dashed; }
-.eol-1h, .node .eol-1h, #guide .eol-1h { border-style: dotted; border-color: var(--data-supercritical); } /* normally, don't use colour for life, but <1h wants to be visible */
-.frig, .node .frig, #guide .frig { border-color: var(--data-good); }
+/* #chainMap td.x: the Classic tree's line cells, which Google Charts' own stylesheet (loaded after ours) would otherwise keep solid blue */
+.critical, .node .critical, #chainMap td.critical, #guide .critical { border-color: var(--data-critical); }
+.destab, .node .destab, #chainMap td.destab, #guide .destab { border-color: var(--data-warn); }
+.gate, .node .gate, #chainMap td.gate, #guide .gate { border-color: darkgray; }
+.eol, .node .eol, #chainMap td.eol, #guide .eol { border-style: dashed; }
+.eol-1h, .node .eol-1h, #chainMap td.eol-1h, #guide .eol-1h { border-style: dotted; border-color: var(--data-supercritical); } /* normally, don't use colour for life, but <1h wants to be visible */
+.frig, .node .frig, #chainMap td.frig, #guide .frig { border-color: var(--data-good); }
 
 .tab {
 	display: inline-block;

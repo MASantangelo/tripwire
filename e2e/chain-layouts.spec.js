@@ -139,3 +139,43 @@ test("a draw that has to wait is not lost to the next one", async ({ page }) => 
 	test.skip(seen.maps < 3, "needs a map with three connections");
 	expect(seen).toEqual({ maps: seen.maps, poll: 3, redraw: 2, newer: 1, settled: true });
 });
+
+// The Classic tree is Google's org chart: its line cells carry the hole's life
+// and mass classes, and Google's own stylesheet, loaded after ours, draws every
+// line cell solid blue. Our life and mass rules must still win there, as they
+// do on the canvas layouts. Probed with a line cell of our own, so it holds
+// whatever holes the map has.
+test("the Classic tree draws life and mass on its lines", async ({ page }) => {
+	await login(page, "Perimeter");
+	await page.waitForFunction(() => chain.data.rawMap, null, { timeout: 15000 });
+	const original = await page.evaluate(() => options.chain.renderer);
+	try {
+		await page.evaluate(() => { options.chain.renderer = "orgChart"; chain.useRenderer("orgChart"); chain.redraw(); });
+		await page.waitForSelector("#chainMap table.google-visualization-orgchart-table", { timeout: 15000 });
+		const seen = await page.evaluate(() => {
+			const table = document.querySelector("#chainMap table.google-visualization-orgchart-table");
+			const row = table.insertRow(-1);
+			const probe = (classes) => {
+				const td = row.insertCell(-1);
+				td.className = "google-visualization-orgchart-lineleft " + classes;
+				const s = getComputedStyle(td);
+				return { style: s.borderLeftStyle, color: s.borderLeftColor };
+			};
+			const plain = probe("connection"), want = (cls) => { const d = document.createElement("div"); d.className = "connection " + cls + " temp"; document.body.appendChild(d); const s = getComputedStyle(d); const out = { style: s.borderTopStyle, color: s.borderTopColor }; d.remove(); return out; };
+			const out = {
+				plain,
+				eol: probe("connection eol"), eolWant: want("eol"),
+				destab: probe("connection destab"), destabWant: want("destab"),
+				critical: probe("connection critical"), criticalWant: want("critical"),
+			};
+			row.remove();
+			return out;
+		});
+		expect(seen.eol.style, "end of life is dashed").toBe("dashed");
+		expect(seen.destab.color, "destabilised takes the mass colour").toBe(seen.destabWant.color);
+		expect(seen.critical.color, "critical takes the mass colour").toBe(seen.criticalWant.color);
+		expect(seen.destab.color, "and not the plain line's").not.toBe(seen.plain.color);
+	} finally {
+		await page.evaluate((r) => { options.chain.renderer = r; chain.useRenderer(r); chain.redraw(); }, original);
+	}
+});
