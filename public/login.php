@@ -62,6 +62,10 @@ function random_str(
 }
 
 function doLogin(&$output, $account, $esi, $mysql, $ip, $username, $method) {
+	// SSO and cookie logins arrive without a username; take it from the account, so the
+	// login history names them and the reload after a corporation change finds the account.
+	$username = $account->username;
+
 	if ($account->ban == 1) {
 		// Log the attempt
 		login_history($ip, $username, $method, 'fail');
