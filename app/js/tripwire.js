@@ -175,6 +175,11 @@ var tripwire = new function() {
           + "</tr>";
 		}
 
+		// The age is grey for a signature that never expires: say so here.
+		if (parseInt(sig.lifeLength) === 0) {
+			tooltip += "<tr><th>Expires:</th><td colspan=\"2\">Never</td></tr>";
+		}
+
 		tooltip += "</table>";
 
 		return tooltip;

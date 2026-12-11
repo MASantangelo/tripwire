@@ -79,3 +79,35 @@ for (const pack of packs.filter(p => p !== "example")) {
 		});
 	}
 }
+
+// A signature that never expires shows its age in grey. It was 1.3:1 (a dark
+// grey, then the general .disabled rule's 40% opacity on top), so hard to read
+// that it looked broken. It stays quieter than the other ages, and readable.
+for (const pack of packs.filter(p => p !== "example")) {
+	for (const scheme of ["dark", "light"]) {
+		test(`the age of a signature that never expires is readable: ${pack}, ${scheme}`, async ({ page, context }) => {
+			await context.addCookies([{ name: "tripwire_brand", value: pack, url: test.info().project.use.baseURL || "http://localhost:8080" }]);
+			await page.emulateMedia({ colorScheme: scheme });
+			await login(page, "J124830");	// the Corp mask's test system, its signatures loaded never to expire
+			test.skip(!(await page.evaluate((p) => [...document.querySelectorAll("link, img")].some(e => (e.href || e.src || "").includes("/brands/" + p + "/")) || document.getElementById("brand-tokens"), pack)), "this server does not switch packs");
+			const cell = "#sigTable tbody td.age-tooltip.disabled";
+			await expect(page.locator(cell).first(), "the test data has a signature that never expires").toBeVisible();
+			await page.mouse.move(1, 1);
+			await page.waitForTimeout(250);
+			const r = await page.evaluate(`(${contrastAudit.toString()})(${JSON.stringify(cell)}, false)`);
+			expect(r.text.map(t => `"${t.text}" ${t.fg} on ${t.bg} = ${t.r}`)).toEqual([]);
+		});
+	}
+}
+
+test("the age box says when a signature never expires", async ({ page }) => {
+	await login(page, "J124830");	// the Corp mask's test system, its signatures loaded never to expire
+	const cell = page.locator("#sigTable tbody td.age-tooltip.disabled").first();
+	await expect(cell).toBeVisible();
+	expect(await cell.getAttribute("data-tooltip")).toMatch(/Expires:<\/th><td[^>]*>Never</);
+	await cell.hover();
+	await expect(page.locator(".jBox-wrapper .age-tooltip-table", { hasText: "Never" })).toBeVisible({ timeout: 5000 });
+	// One that does expire says nothing of the kind
+	const expiring = await page.evaluate(() => [...document.querySelectorAll("#sigTable tbody td.age-tooltip:not(.disabled)")].map(td => td.getAttribute("data-tooltip")));
+	expect(expiring.filter(t => /Expires/.test(t))).toEqual([]);
+});
