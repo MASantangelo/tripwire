@@ -266,9 +266,10 @@ const ChainMapRendererBase = function(owner) {
 			// also scrolls every scrollable ancestor -- the page included -- and
 			// when the chain arrived after first paint that carried the header
 			// and the tops of the three panels off the screen (reported by
-			// Squizz). positionRelativeTo already accounts for the map's zoom.
+			// Squizz). positionRelativeTo already accounts for the map's zoom and
+			// the Interface scale; the sizes below are on screen, so need both too.
 			const nodePosition = positionRelativeTo(rootNode.domNode, chainParent);
-			const chainZoom = 1 * (window.getComputedStyle(chainParent).getPropertyValue("zoom") || "1");
+			const chainZoom = effectiveZoom(chainParent);
 			const nodeRect = rootNode.domNode.getBoundingClientRect();
 			const parentRect = chainParent.getBoundingClientRect();
 			chainParent.scrollLeft = nodePosition.left + nodeRect.width / chainZoom / 2 - parentRect.width / chainZoom / 2;

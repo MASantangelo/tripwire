@@ -112,12 +112,24 @@ var letterToNumbers = function(string) {
     return sum;
 };
 
+/** How much an element is magnified on screen: its own CSS zoom times every
+ancestor's. Each element reports only its own zoom, so the chain map's zoom
+(on #chainParent) misses the Interface scale's (on <body>), and anything that
+turns screen pixels into the map's own pixels must divide by both. */
+function effectiveZoom(elem) {
+	var zoom = 1;
+	for (var node = elem; node && node.nodeType === 1; node = node.parentNode) {
+		zoom *= 1 * (window.getComputedStyle(node).getPropertyValue('zoom') || '1') || 1;
+	}
+	return zoom;
+}
+
 /** Find the relative position of one element within the hierarchy tree of another.
 The client position should be in the coordinate space of the ancestor, i.e. top/left values for a position:absolute overlay */
 function positionRelativeTo(elem, ancestor) {
 	const elemPos = elem.getBoundingClientRect(),
 		ancestorPos = ancestor.getBoundingClientRect(),
-		ancestorZoom = 1 * (window.getComputedStyle(ancestor).getPropertyValue('zoom') || '1');
+		ancestorZoom = effectiveZoom(ancestor);
 	return { 
 		left: ((elemPos.left - ancestorPos.left) / ancestorZoom) + ancestor.scrollLeft,
 		top: ((elemPos.top - ancestorPos.top) / ancestorZoom) + ancestor.scrollTop

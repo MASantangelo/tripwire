@@ -354,6 +354,7 @@ var Tooltips = new jBox("Tooltip", {
 });
 
 var SystemActivityToolTips = new jBox("Tooltip", {
+	addClass: "hint-tooltip",	// closes as the pointer leaves its target: nothing to reach
 	getContent: "data-tooltip",
 	position: {y: "bottom"},
 	appendTo: $("#chainMap"),
@@ -374,6 +375,7 @@ var SystemActivityToolTips = new jBox("Tooltip", {
 });
 
 var WormholeRouteToolTips = new jBox("Tooltip", {
+	addClass: "hint-tooltip",	// closes as the pointer leaves its target: nothing to reach
 	getContent: "data-tooltip",
 	position: {y: "bottom"},
 	appendTo: $("#chainMap"),
@@ -392,6 +394,7 @@ var WormholeRouteToolTips = new jBox("Tooltip", {
 });
 
 var WormholeTypeToolTips = new jBox("Tooltip", {
+	addClass: "hint-tooltip",	// closes as the pointer leaves its target: nothing to reach
 	attach: $("#chainMap .whEffect[data-icon]"),
 	getContent: "data-tooltip",
 	position: {x: "left", y: "center"},
@@ -484,6 +487,7 @@ function showOccupiedTip(tooltip, html) {
 }
 
 var OccupiedToolTips = new jBox("Tooltip", {
+	addClass: "hint-tooltip",	// closes as the pointer leaves its target: nothing to reach
 	pointer: "top:-3",
 	position: {x: "right", y: "center"},
 	appendTo: $("#chainMap"),

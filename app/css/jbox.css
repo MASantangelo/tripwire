@@ -83,9 +83,10 @@
 	color: var(--n-650);
 }
 
-/* The hint tooltips ([data-tooltip]) are plain text. They open against the
-   control they describe, so a box that took the pointer could cover the
-   control, close as the pointer left it, and open again, over and over. */
+/* The hint tooltips ([data-tooltip], and the chain map's own) close as the
+   pointer leaves what they describe, so nobody can reach them. They open
+   against that control, so a box that took the pointer could cover it,
+   close as the pointer left it, and open again, over and over. */
 .jBox-wrapper.hint-tooltip {
 	pointer-events: none;
 }
