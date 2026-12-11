@@ -65,26 +65,39 @@ test("a pilots box at the map's right edge opens to the icon's left, whole and o
 	const panelRight = await page.evaluate(() => Math.ceil(document.getElementById("chainParent").getBoundingClientRect().right));
 	if (panelRight + 20 > 900) await page.setViewportSize({ width: panelRight + 20, height: 800 });
 
-	// Hold the map still, then scroll a card's pilot icon to just inside the
-	// right edge of the visible map.
+	// Hold the map still, then scroll it sideways until a card's pilot icon
+	// sits just inside the right edge of what is visible. The scroll is the
+	// case that matters: the box is placed against the map's scrolled view,
+	// which jBox's own flip (against the window) does not know about; before
+	// #11 the box ended 380px past the edge. Whether the map is wider than its
+	// pane depends on the layout and the data (a layout that fits the width
+	// wraps its trees into rows and never scrolls), so the whole map is moved
+	// right by a margin first, which gives the pane room to scroll.
 	const systemID = await page.evaluate(() => {
 		chain.redraw = function() {}; chain.draw = function() {};
 		const pane = document.getElementById("chainParent");
-		const view = pane.getBoundingClientRect(), edge = Math.min(view.right, innerWidth) - 30;
-		const maxLeft = pane.scrollWidth - pane.clientWidth;
-		// A card whose icon the pane can scroll to that spot.
+		document.getElementById("chainMap").style.marginLeft = (pane.clientWidth + 400) + "px";
+		const view = pane.getBoundingClientRect();
+		const top = Math.max(view.top, 0), bottom = Math.min(view.bottom, innerHeight);
+		// A card with room under it for the box, the only one for its system.
 		const once = n => document.querySelectorAll("#chainMap [data-nodeid='" + n.getAttribute("data-nodeid") + "']").length === 1;
 		const node = [...document.querySelectorAll("#chainMap [data-nodeid]")].find(n => {
-			const card = n.getBoundingClientRect(), want = pane.scrollLeft + card.right - edge;	// its icon is at its right
-			return once(n) && card.width && want >= 0 && want <= maxLeft;
+			const card = n.getBoundingClientRect();
+			return once(n) && card.width && card.top >= top + 10 && card.bottom <= bottom - 160;
 		});
 		const id = node.getAttribute("data-nodeid");
 		chain.occupied([{ systemID: id, online: 1, count: 2 }]);
-		const at = node.querySelector("[data-icon='user']").getBoundingClientRect();
-		pane.scrollLeft += at.right - edge;
-		pane.scrollTop += at.top - (view.top + 20);
 		return id;
 	});
+	// Scroll once its pilot icon is showing, so it is measured where it is drawn.
+	await expect(page.locator("#chainMap [data-nodeid='" + systemID + "'] [data-icon='user']")).toBeAttached();
+	await page.evaluate((id) => {
+		const pane = document.getElementById("chainParent");
+		const view = pane.getBoundingClientRect(), edge = Math.min(view.right, innerWidth) - 30;
+		const at = document.querySelector("#chainMap [data-nodeid='" + id + "'] [data-icon='user']").getBoundingClientRect();
+		pane.scrollLeft += at.right - edge;
+	}, systemID);
+	expect(await page.evaluate(() => document.getElementById("chainParent").scrollLeft), "the map is scrolled").toBeGreaterThan(100);
 	const icon = page.locator("#chainMap [data-nodeid='" + systemID + "'] [data-icon='user']");
 	const iconBox = await icon.boundingBox();
 	const pane = await page.evaluate(() => { const r = document.getElementById("chainParent").getBoundingClientRect(); return { left: r.left, right: Math.min(r.right, innerWidth), top: r.top, bottom: Math.min(r.bottom, innerHeight) }; });
