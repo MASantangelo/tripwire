@@ -82,3 +82,10 @@
 .jBox-Notice-yellow .jBox-container a {
 	color: var(--n-650);
 }
+
+/* The hint tooltips ([data-tooltip]) are plain text. They open against the
+   control they describe, so a box that took the pointer could cover the
+   control, close as the pointer left it, and open again, over and over. */
+.jBox-wrapper.hint-tooltip {
+	pointer-events: none;
+}

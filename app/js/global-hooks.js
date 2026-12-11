@@ -311,6 +311,32 @@ var Notify = new function() {
 	}
 }
 
+// Interface scale zooms <body> (applyUiScale). jBox measures the target and
+// the window on screen, but writes the box's left and top inside <body>, in
+// the body's own pixels, so at any scale but 100% every box landed off by the
+// zoom: at 90% the voice button's tooltip opened on the button itself, took
+// the pointer, closed, and opened again, a few times a second. While a box
+// that lives in <body> is placed, it measures in the body's pixels too. Boxes
+// inside the chain map place themselves (positionRelativeTo) and are left be.
+;(function() {	// the leading ; because Notify above ends without one
+	var place = jBox.prototype.position;
+	jBox.prototype.position = function() {
+		var z = uiScale();
+		var host = this.wrapper ? this.wrapper.parent()[0] : $(this.options.appendTo)[0];
+		if (z === 1 || host !== document.body) { return place.apply(this, arguments); }
+		var fn = $.fn, saved = {offset: fn.offset, outerWidth: fn.outerWidth, outerHeight: fn.outerHeight, scrollTop: fn.scrollTop, scrollLeft: fn.scrollLeft};
+		// Getters only: a call that sets a value passes through untouched.
+		var forWindow = function(get) { return function() { var v = get.apply(this, arguments); return !arguments.length && this[0] === window ? v / z : v; }; };
+		fn.offset = function() { var o = saved.offset.apply(this, arguments); return arguments.length || !o ? o : {top: o.top / z, left: o.left / z}; };
+		fn.outerWidth = forWindow(saved.outerWidth);
+		fn.outerHeight = forWindow(saved.outerHeight);
+		fn.scrollTop = forWindow(saved.scrollTop);
+		fn.scrollLeft = forWindow(saved.scrollLeft);
+		try { return place.apply(this, arguments); }
+		finally { $.extend(fn, saved); }
+	};
+})();
+
 // Init valdiation tooltips
 var ValidationTooltips = new jBox("Tooltip", {
 	trigger: null,
@@ -322,6 +348,7 @@ var ValidationTooltips = new jBox("Tooltip", {
 var Tooltips = new jBox("Tooltip", {
 	attach: $("[data-tooltip]"),
 	getContent: "data-tooltip",
+	addClass: "hint-tooltip",	// plain text, nothing to click: see jbox.css
 	position: {x: "right", y: "center"},
 	outside: "x"
 });
