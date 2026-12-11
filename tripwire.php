@@ -827,6 +827,13 @@ $system = $_REQUEST['system'] ?? '';
 				<div class="field"><label class="field-label" for="copySeparator">Separator when copying</label>
 					<input type="text" id="copySeparator" maxlength="20" />
 				</div>
+				<div class="field"><label class="field-label" for="sigDensity">Row spacing <small>Auto goes compact when the list would scroll</small></label>
+					<select id="sigDensity">
+						<option value="auto">Auto</option>
+						<option value="comfortable">Comfortable</option>
+						<option value="compact">Compact</option>
+					</select>
+				</div>
 			</section>
 
 			<section class="settings-pane" data-pane="display" role="tabpanel" hidden>

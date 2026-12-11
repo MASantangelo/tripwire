@@ -46,6 +46,8 @@ $(".options").click(function(e) {
 
 				options.signatures.copySeparator = $("#dialog-options #copySeparator").val();
 
+				options.signatures.density = $("#dialog-options #sigDensity").val();
+
 				options.background = $("#dialog-options #background-image").val();
 
 				options.uiscale = $("#dialog-options #uiscale-slider").slider("value");
@@ -108,6 +110,7 @@ $(".options").click(function(e) {
 			$("#dialog-options #editType").val(options.signatures.editType);
 			$("#dialog-options #pasteLife").val(options.signatures.pasteLife);
 			$("#dialog-options #copySeparator").val(options.signatures.copySeparator);
+			$("#dialog-options #sigDensity").val(options.signatures.density || "auto");
 			$("#dialog-options #chainRoutingLimit").val(options.chain.routingLimit);
 			$("#dialog-options #chainSigNameLocation").val(options.chain.sigNameLocation);
 			$("#dialog-options #renderer").val(options.chain.renderer);

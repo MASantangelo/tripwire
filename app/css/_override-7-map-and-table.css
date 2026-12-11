@@ -159,6 +159,32 @@
 	line-height: 1.7;
 }
 
+/* Compact rows (Settings -> Signatures -> Row spacing; sig-density.js puts
+   .sig-compact on the panel). About 20px a row against 33px, close to
+   vanilla Tripwire's. The header row keeps its size: Auto measures the room
+   under it, and must get the same answer either way. */
+#signaturesWidget.sig-compact #sigTable td {
+	padding-top: 1px;
+	padding-bottom: 1px;
+	font-size: 12px;
+	line-height: 16px;
+}
+#signaturesWidget.sig-compact #sigTable td.sigType > span,
+#signaturesWidget.sig-compact #sigTable td .sigTypeName,
+#signaturesWidget.sig-compact #sigTable td .stable,
+#signaturesWidget.sig-compact #sigTable td .critical,
+#signaturesWidget.sig-compact #sigTable td .destab {
+	line-height: 14px;
+}
+/* The Leads To cell's icon (the unscanned marker) is a 16px glyph on a 12px
+   line, sitting on the baseline: its wrapper grew to 19px and the row with it */
+#signaturesWidget.sig-compact #sigTable td [data-icon] {
+	display: inline-block;
+	height: 16px;
+	line-height: 16px;
+	vertical-align: top;
+}
+
 /* Age is context, not content. */
 #sigTable td.sigAge { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 
