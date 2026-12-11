@@ -30,7 +30,7 @@
     "dark": "#3fb59a",
     "on-dark": "#0e1a17",
     "light": "#1f8f78",
-    "on-light": "#ffffff"
+    "on-light": "#060d0b"
   },
   "palette": {
     "dark": {
@@ -41,12 +41,13 @@
       "popover": "#222c29",
       "popover-foreground": "#eaf1ee",
       "muted": "#222c29",
-      "muted-foreground": "#86958f",
+      "muted-foreground": "#8e9d97",
       "text-body": "#b2c0ba",
       "accent-surface": "#222c29",
       "border": "#3d4a46",
       "border-soft": "#29332f",
       "border-strong": "#52615c",
+      "control-edge": "#6a7873",
       "input": "#29332f",
       "glow": "#1d2624",
       "destructive": "#e05252",
@@ -63,12 +64,13 @@
       "popover": "#fbfdfc",
       "popover-foreground": "#18211e",
       "muted": "#dde5e1",
-      "muted-foreground": "#6b7a74",
+      "muted-foreground": "#5a6762",
       "text-body": "#3d4a46",
       "accent-surface": "#dde5e1",
       "border": "#a9b7b1",
       "border-soft": "#d0dad5",
       "border-strong": "#86958f",
+      "control-edge": "#74827d",
       "input": "#dde5e1",
       "glow": "#ffffff",
       "destructive": "#b03a3a",

@@ -311,6 +311,12 @@ from the pack.
 Each of `palette.dark` and `palette.light` is a map of token → colour. Any
 CSS colour works; the neutral pack shows the expected relationships.
 
+Keep two minimums, which the shipped packs meet in both rooms:
+`muted-foreground` at 4.5:1 against `background`, `card`, `popover`,
+`muted`, `input` and `accent-surface`, and `control-edge` at 3:1 against
+`background`, `card`, `popover` and `muted`. Below them, labels and the
+edges of fields fade out for some pilots.
+
 | Token | Where it paints |
 |---|---|
 | `background` | The page ground and the manifest's theme colour (dark). |
@@ -321,6 +327,7 @@ CSS colour works; the neutral pack shows the expected relationships.
 | `text-body` | Running text (notes, descriptions). |
 | `accent-surface` | Tinted grounds behind selected rows and chips. |
 | `border`, `border-soft`, `border-strong` | Rules and edges at three weights. |
+| `control-edge` | The edge of anything you click or type into: fields, selects, buttons, chips, switches. |
 | `input` | Field grounds. |
 | `glow` | The faint highlight inside raised cards. |
 | `destructive` | Delete, and the missing-field mark. |

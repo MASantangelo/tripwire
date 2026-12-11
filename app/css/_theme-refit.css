@@ -43,12 +43,13 @@
 	--popover:            #2a2a2a;
 	--popover-foreground: #f2f2f2;
 	--muted:              #2a2a2a;
-	--muted-foreground:   #8c8c8c;   /* dim: labels, secondary */
+	--muted-foreground:   #999999;   /* dim: labels, secondary (4.5:1 on every surface) */
 	--text-body:          #adadad;   /* fog: brand grey, running text */
 	--accent-surface:     #2a2a2a;
 	--border:             #4d4d4d;   /* brand dark grey */
 	--border-soft:        #303030;
 	--border-strong:      #5a5a5a;
+	--control-edge:       #757575;   /* edges of fields, buttons, chips: 3:1 on every surface */
 	--input:              #303030;
 	--glow:               #242424;
 
@@ -84,12 +85,13 @@
 		--popover:            #fdfdfd;
 		--popover-foreground: #1f1f1f;
 		--muted:              #e4e4e4;
-		--muted-foreground:   #767676;
+		--muted-foreground:   #646464;
 		--text-body:          #4d4d4d;
 		--accent-surface:     #e4e4e4;
 		--border:             #adadad;
 		--border-soft:        #d8d8d8;
 		--border-strong:      #8c8c8c;
+		--control-edge:       #808080;
 		--input:              #e4e4e4;
 		--glow:               #ffffff;
 		--primary-foreground: #ffffff;
@@ -112,12 +114,13 @@
 	--popover:            #fdfdfd;
 	--popover-foreground: #1f1f1f;
 	--muted:              #e4e4e4;
-	--muted-foreground:   #767676;
+	--muted-foreground:   #646464;
 	--text-body:          #4d4d4d;
 	--accent-surface:     #e4e4e4;
 	--border:             #adadad;
 	--border-soft:        #d8d8d8;
 	--border-strong:      #8c8c8c;
+	--control-edge:       #808080;
 	--input:              #e4e4e4;
 	--glow:               #ffffff;
 	--primary-foreground: #ffffff;
@@ -1722,3 +1725,66 @@ body.panel-resizing-row,    body.panel-resizing-row *    { cursor: row-resize !i
 #routes-add { flex: 1 1 7rem; min-width: 0; }
 #routes-nearest { flex: 0 0 auto; width: 7.4em; color: var(--muted-foreground); cursor: pointer; }
 #routes-nearest:hover, #routes-nearest:focus { color: var(--foreground); }
+
+/* ==========================================================================
+   CONTRAST: the edges of controls
+   A pilot on dark mode could barely see the fields and chips in Settings and
+   the signature dialog: their edges were --border or --input, 1.1-1.7:1
+   against the dialog. Anything you click or type into now takes
+   --control-edge, which every pack sets at 3:1 or better against its
+   surfaces. Rules and card edges keep the quieter --border.
+   ========================================================================== */
+.ui-dialog input[type="text"], .ui-dialog input[type="password"],
+.ui-dialog input[type="number"], .ui-dialog input[type="search"],
+.ui-dialog select, .ui-dialog textarea,
+.ui-dialog .ui-selectmenu-button,
+.ui-dialog input[type="button"], .ui-dialog input[type="submit"],
+#dialog-options input[type="text"], #dialog-options input[type="password"], #dialog-options select,
+#dialog-signature input[type="text"], #dialog-signature select,
+#dialog-signature .ui-selectmenu-button,
+#dialog-signature .custom-combobox .custom-combobox-toggle,
+#dialog-signature .duration-picker,
+#dialog-signature .quickSelectBar button,
+#dialog-signature .quickSelectBar button:hover,
+#dialog-signature .mini-selector + label,
+#dialog-signature .mini-selector + label:hover,
+#dialog-options .segmented, #dialog-options .bm-chip,
+.segmented, .char-btn:not(.is-destructive) {
+	border-color: var(--control-edge);
+}
+/* Focus still shows in the accent (these come after, and are more specific) */
+.ui-dialog input:focus, .ui-dialog select:focus, .ui-dialog textarea:focus,
+#dialog-signature input[type="text"]:focus { border-color: var(--ring); }
+
+/* An unchecked switch was only its knob: the track matched the dialog */
+.switch input:not(:checked) + .switch-track { box-shadow: inset 0 0 0 1px var(--control-edge); }
+
+/* Unchosen options were drawn at 40% opacity: the wormhole class and
+   security shortcuts, Trig and Drifter, and the life and mass choices
+   (EOL, <1h, <50%, <10%) all fell to 1.5-2:1. They are choices, not
+   disabled controls; the chosen one is already marked by its fill. */
+.quick-select, input.mini-selector + label, input.selector + label { opacity: 1; }
+
+/* The class and security shortcuts carry the data colours, which no pack
+   changes (they mean things on the map). On a button's fill some fell to
+   3.2:1, so inside these buttons each is mixed a little toward the text
+   colour: still its own hue, at 4.5:1 or better. */
+#dialog-signature .quickSelectBar .class-1, #dialog-signature .quickSelectBar .class-2,
+#dialog-signature .quickSelectBar .class-3 { color: color-mix(in oklab, var(--data-info) 55%, var(--foreground)); }
+#dialog-signature .quickSelectBar .class-4,
+#dialog-signature .quickSelectBar .class-5 { color: color-mix(in oklab, var(--data-loot-purple) 55%, var(--foreground)); }
+#dialog-signature .quickSelectBar .class-6 { color: color-mix(in oklab, var(--data-loot-pink) 70%, var(--foreground)); }
+#dialog-signature .quickSelectBar .hisec { color: color-mix(in oklab, var(--data-good) 70%, var(--foreground)); }
+#dialog-signature .quickSelectBar .lowsec { color: color-mix(in oklab, var(--data-loot-orange) 70%, var(--foreground)); }
+#dialog-signature .quickSelectBar .nullsec { color: color-mix(in oklab, var(--data-critical) 60%, var(--foreground)); }
+#dialog-signature .quickSelectBar .triglavian { color: color-mix(in oklab, var(--data-triglavian) 60%, var(--foreground)); }
+#dialog-signature .quickSelectBar .drifter { color: color-mix(in oklab, var(--data-loot-red) 65%, var(--foreground)); }
+
+/* Light rooms darken the life and mass colours, so the chosen Stable and
+   Destab need white text, not the near-black that reads on the dark fills */
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme="dark"]) #dialog-signature .mini-selector:checked + label.stable,
+	:root:not([data-theme="dark"]) #dialog-signature .mini-selector:checked + label.destab { color: #ffffff; }
+}
+:root[data-theme="light"] #dialog-signature .mini-selector:checked + label.stable,
+:root[data-theme="light"] #dialog-signature .mini-selector:checked + label.destab { color: #ffffff; }
